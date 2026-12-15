@@ -80,13 +80,13 @@ The principal weaknesses remain unresolved feasibility and policy gates and the 
 **Area:** Reward economy, backend transactions, fraud controls  
 **Evidence/location:** Technical Feasibility §10.2, §13 Gate 4, §19.4; ADR-0003/ADR-0007; docs/security/.
 
-**Finding:** The earlier gap is addressed at design level on this branch. ADR-0007 and the transaction contract specify a 7,200-second gross offline grant budget and a spend budget of lease-start confirmed balance + 7,200 seconds (maximum 14,400 seconds, limiting unbacked exposure to 7,200 seconds), a maximum 24-hour device-bound lease, one active/unresolved lease per account, a wallet-write lock, a 72-hour settlement grace, ordered idempotent event settlement, unbacked-spend treatment, reboot fail-open, and lost-device/orphan closure. These are proposed technical controls; the Product Owner has not yet signed off the quotas, recovery window, or user-visible pending/rejection flow.
+**Finding:** The earlier gap is addressed at design level on this branch. ADR-0007 and the transaction contract specify a 7,200-second gross offline grant budget and a spend budget of lease-start confirmed balance + 7,200 seconds (maximum 14,400 seconds, limiting unbacked exposure to 7,200 seconds), a maximum 24-hour device-bound lease, one active/unresolved lease per account, a wallet-write lock, a 72-hour settlement grace, ordered idempotent event settlement, unbacked-spend treatment, reboot fail-open, and lost-device/orphan closure. The Product Owner approved the offline grant quota, spend ceiling formula and 72-hour recovery window on 15 December 2026. Final user-visible pending/rejection/review wording and runtime implementation remain outstanding.
 
 **Impact:** Without PO sign-off and implementation, a lost/modified/non-returning device can still hold provisional authority that the product does not enforce. No production database or mobile code currently executes these rules.
 
-**Required action:** Review and approve/revise ADR-0007's offline quotas, settlement grace and UX. Then implement the private schema, transactional server path, Kotlin local journal/outbox, device/lease binding, support runbook and feature flag. Keep production offline spending disabled until all tests pass.
+**Required action:** Finalize the pending/rejected/review UX with the Product Owner, then implement the private schema, transactional server path, Kotlin local journal/outbox, device/lease binding, support runbook and feature flag. Keep production offline spending disabled until all tests pass.
 
-**Closure criteria:** explicit Product Owner decision; reviewed migrations/GRANT/RLS/functions; property and invariant tests; passing replay/concurrency/reboot/lost-device/late-sync/rejection tests; and physical-device validation. A documentation-only proposal does not close the production gate.
+**Closure criteria:** approved Product Owner parameters (recorded); final UX sign-off; reviewed migrations/GRANT/RLS/functions; property and invariant tests; passing replay/concurrency/reboot/lost-device/late-sync/rejection tests; and physical-device validation. A documentation-only proposal does not close the production gate.
 
 ### F-05 — Activity truth has an explicit bounded-trust policy; model and runtime validation remain open
 
