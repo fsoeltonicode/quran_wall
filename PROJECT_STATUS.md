@@ -31,6 +31,15 @@
 - Google Play Billing integration.
 - Child age assurance / guardian workflow and operational Social moderation.
 
+## Privacy, threat model and child safety — review branch
+
+- SEC-10 system threat model, SEC-11 privacy/data inventory and lifecycle controls, SEC-12 child safety/age assurance, SEC-13 security/privacy/child-safety test plan, and proposed ADR-0008 have been drafted on `codex/privacy-child-safety`.
+- The package is a source-based engineering design review. It is not an external security audit, legal opinion, DPIA sign-off, or evidence of regulator risk-profile determination.
+- Product Owner decision remains required for the proposed stricter child feature matrix (including social OFF under 18 for initial child launch and audio/AI/blocker/Reward OFF pending separate approval).
+- Indonesian counsel must classify the actual service/features and verify current age, child-consent, social-networking, self-assessment, report and profile-determination obligations before child access.
+- No production age assurance, guardian workflow, consent ledger, DPIA, privacy center, deletion/backup pipeline, child report workflow or staffed moderation operation exists yet.
+- SEC-13 scenarios have not been executed: the integrated app/backend and production schemas do not exist. Existing Gate 0 device tests remain pending separately.
+
 ## Gate 0 — next actions
 
 1. Download the debug APK artifact from [GitHub Actions run 49533185372](https://github.com/fsoeltonicode/quran_wall/actions/runs/49533185372).
