@@ -54,9 +54,9 @@ A test suite is acceptable only when it proves both positive and negative behavi
 | U-23 | Reboot while offline | New offline grants/spends stop; fail-open; pre-reboot journal preserved for sync |
 | U-24 | App process killed without OS reboot | Journal remains durable; no duplicate spend on restart |
 | U-25 | Offline Premium expiry is earlier than reward lease expiry | Reward lease ends at Premium expiry |
-| U-26 | Lease is revoked while device offline | Server marks revoked-pending; no new remote authority; reservation retained through expiry + grace |
+| U-26 | Lease is revoked after loss/compromise report while device offline | Server marks REVOKED_PENDING; un-settled events are held for manual review; reservation retained through expiry + grace; no second lease |
 | U-27 | Lost device does not return by deadline | Orphan closed; confirmed balance preserved; later upload rejected |
-| U-28 | Lost device returns within settlement grace | Original events undergo normal signature/order/policy settlement |
+| U-28 | Lost/compromised device returns within settlement grace | Original events undergo signature/order/policy validation and remain held until reviewer explicitly resolves them |
 | U-29 | New device requests lease while old lease unresolved | `ACCOUNT_LEASE_CONFLICT`; no second reservation |
 | U-30 | New lease requested before original 24h issuance window ends | Denied; early sync does not reset budgets |
 | U-31 | Structurally valid grant rejected, followed by spend funded by confirmed balance | Replay continues; confirmed funds can still cover spend |
