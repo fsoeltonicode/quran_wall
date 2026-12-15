@@ -26,3 +26,9 @@ Thumbs.db
 *.pem
 *.p12
 *.pfx
+
+# Gradle / Android build outputs
+.gradle/
+**/.gradle/
+**/build/
+local.properties
