@@ -54,7 +54,7 @@ A test suite is acceptable only when it proves both positive and negative behavi
 | U-23 | Reboot while offline | New offline grants/spends stop; fail-open; pre-reboot journal preserved for sync |
 | U-24 | App process killed without OS reboot | Journal remains durable; no duplicate spend on restart |
 | U-25 | Offline Premium expiry is earlier than reward lease expiry | Reward lease ends at Premium expiry |
-| U-26 | Lease is revoked after loss/compromise report while device offline | Server marks REVOKED_PENDING; un-settled events are held for manual review; reservation retained through expiry + grace; no second lease |
+| U-26 | Lease is revoked after loss/compromise report while device offline | Server marks REVOKED_PENDING then HELD_REVIEW; un-settled events held for manual review; reservation retained through expiry + grace; no second lease |
 | U-27 | Lost device does not return by deadline | Orphan closed; confirmed balance preserved; later upload rejected |
 | U-28 | Lost/compromised device returns within settlement grace | Original events undergo signature/order/policy validation and remain held until reviewer explicitly resolves them |
 | U-29 | New device requests lease while old lease unresolved | `ACCOUNT_LEASE_CONFLICT`; no second reservation |
@@ -85,7 +85,9 @@ Property-based testing must generate random event sequences, retries, duplicated
 | DB-11 | service-role key searched in app source, assets, build logs or APK | Secret scan fails |
 | DB-12 | User changes ledger row after insert | Immutable ledger privilege/trigger blocks update/delete |
 | DB-13 | Transaction throws between ledger insert and wallet projection update | Whole transaction rolls back |
-| DB-14 | Duplicate event arrives concurrently on two requests | Unique constraint and wallet lock yield one mutation |
+| DB-14 | Duplicate event arrives concurrently on two requests | Unique constraint and wallet-control row lock yield one mutation |
+| DB-15 | Lease active/unresolved while another device attempts online grant/spend | Persistent active_lease_id guard rejects the other write; no long-lived DB lock is held |
+| DB-16 | Lease settles and clears active_lease_id | Normal online wallet writes resume only after the settlement transaction commits |
 
 Migrations must explicitly declare schema/table/function grants and RLS. Run Supabase database tests (pgTAP / `supabase test db`) and inspect function owner, security mode, search_path and EXECUTE grants. RLS and GRANT are tested separately.
 
