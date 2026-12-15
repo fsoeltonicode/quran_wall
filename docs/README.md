@@ -46,7 +46,7 @@
 - [ADR-0004 — Quran AI model evaluation](decisions/ADR-0004-quran-ai-model-evaluation.md)
 - [ADR-0005 — Child and social release gates](decisions/ADR-0005-child-social-release-gates.md)
 - [ADR-0006 — Supabase security baseline](decisions/ADR-0006-supabase-security-baseline.md)
-- [ADR-0007 — Bounded offline Reward authority and atomic settlement](decisions/ADR-0007-offline-reward-security-settlement.md) — approved policy parameters; implementation remains gated.\n- [ADR-0008 — Privacy-by-design and child-safety architecture](decisions/ADR-0008-privacy-and-child-safety-architecture.md) — proposed architecture pending Product Owner and counsel review.
+- [ADR-0007 — Bounded offline Reward authority and atomic settlement](decisions/ADR-0007-offline-reward-security-settlement.md) — approved policy parameters; implementation remains gated.\n- [ADR-0008 — Privacy-by-design and minimal child task status](decisions/ADR-0008-privacy-and-child-safety-architecture.md) — records the Product Owner's narrow task-status direction; implementation and legal review pending.
 
 ## Working method
 
