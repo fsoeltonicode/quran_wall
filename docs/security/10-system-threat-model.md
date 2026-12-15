@@ -113,9 +113,9 @@ Severity is an initial design assessment, not a measured incident probability. C
 | SYS-11 | RLS/RPC/view misconfiguration | Cross-account read/write | Private schemas, explicit grants, RLS, owner/guardian predicates, invoker functions, role tests | Backend |
 | SYS-12 | Service-role/signing key leakage | Backend/release compromise | Secret store, scanning, rotation, protected release environment, no client embedding | Release |
 | SYS-13 | Offline Reward replay or concurrent spend | Duplicate value or wallet corruption | ADR-0007 immutable ledger, sequence/hash, idempotency, lease, wallet lock, replay tests | Reward |
-| SYS-14 | Grooming/stranger contact | Child exploitation | Child social OFF by default; no open discovery/chat/profile/contact import; counsel and staffed moderation before launch | Social |
-| SYS-15 | Harmful UGC, task text or malicious link | Exposure, scam or recruitment | Child UGC OFF; constrained templates if later; moderation, reporting and escalation | Social |
-| SYS-16 | Public child profile/ranking/activity | Identity, habits and location clues exposed | No public profiles or child leaderboard; private defaults and server enforcement | Child |
+| SYS-14 | Unwanted task assignment or unknown-person contact | Harassment or unwanted contact | Assign only to known/selected accounts; no public search or stranger recommendations; report/block; server authorization | Task safety |
+| SYS-15 | Task flow expands to free text, attachments or messages | Harmful content or grooming path | Minimal task supports fixed catalogue only; no chat/comments/uploads/links; reassess before scope expansion | Task safety |
+| SYS-16 | Task status or child profile becomes public | Identity and activity exposed | Binary task status visible only to assigned parties and authorized guardian; no public feed/profile/leaderboard | Child privacy |
 | SYS-17 | Report ignored or reveals reporter identity | Repeat abuse or retaliation | Child-friendly reporting, minimal evidence, access controls, severity response, appeal and staffed escalation | Operations |
 | SYS-18 | Streak/reward guilt or pressure | Compulsive use or shame | No child-facing penalty, public rank or coercive copy; Quran access remains independent of Reward | Product safety |
 | SYS-19 | Child targeted by purchase/gift prompt | Unauthorized spend | Guardian-led purchases, no child upsell/checkout, server-verified billing | Billing |
@@ -146,7 +146,7 @@ Severity is an initial design assessment, not a measured incident probability. C
 5. AI is advisory; UNCERTAIN/RETRY/error/unsupported policy never becomes a failure, punishment or Reward grant.
 6. Reward/PostgreSQL authority follows ADR-0007; pending local values are provisional; no audio/transcript in sync.
 7. Blocker observes only declared user-selected package/events. Home, Back, Settings, uninstall and Emergency Access remain available.
-8. Child social discovery, cross-account tasks, UGC, messaging and public profile remain OFF until separate release gates pass.
+8. Task status sharing is limited to fixed task labels and BELUM SELESAI/SELESAI for assigned parties only. No chat, public discovery, UGC/media, public profile or leaderboard. Any expansion requires a new gate.
 9. Child-related purchases are guardian-led; no child-targeted ads or upsell.
 10. Privileged access/export/correction/hold/moderation action has actor, reason, timestamp, scope and audit.
 11. Consent withdrawal/deletion stops new processing and propagates through active stores, processors and backup lifecycle, subject to narrow lawful retention.
@@ -181,3 +181,8 @@ Before the relevant gates close, obtain documented sign-off from Indonesian priv
 - Android privacy guidance: https://developer.android.com/privacy-and-security/about
 - OWASP MASVS Privacy: https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/
 - Quran Wall ADR-0003 and ADR-0007.
+
+
+## 11. Task-sharing scope note
+
+The current task feature shares only a fixed task catalogue label and the binary status BELUM SELESAI/SELESAI with assigned participants and permitted guardians. It does not share voice/audio, transcript, score, detailed Quran history, free text or attachments. See SEC-15. This narrows the attack surface but does not remove the need to protect child account and task-status personal data.
