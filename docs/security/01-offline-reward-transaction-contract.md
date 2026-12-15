@@ -54,9 +54,9 @@ Each individual grant also satisfies `1 <= duration_seconds <= 1800`. These leas
 
 ## 3. Lease issuance contract
 
-The authenticated client requests a lease. The lease reservation is an exclusive wallet-write/lease-authority lock, not an upfront deduction from the user's confirmed Reward balance. The server must derive `account_id` from the verified Auth subject, never from a request-body field. The server performs one transaction:
+The authenticated client requests a lease. The lease reservation is a persistent account-level write guard (for example, active_lease_id on the wallet-control row), not an upfront deduction from the user's confirmed Reward balance. It is set/cleared inside short database transactions; **no PostgreSQL row lock is held open for the 24-hour lease**. The server must derive `account_id` from the verified Auth subject, never from a request-body field. The server performs one transaction:
 
-1. Lock the account's wallet/lease-control row with `SELECT ... FOR UPDATE` or equivalent.
+1. Lock the account's wallet-control row with `SELECT ... FOR UPDATE` or equivalent (short transaction only).
 2. Verify the account, current Premium status and offline entitlement window.
 3. Verify the registered installation is active and the device public key is bound to this account.
 4. Ensure there is no other active or unresolved lease.
@@ -64,7 +64,7 @@ The authenticated client requests a lease. The lease reservation is an exclusive
 6. Snapshot the server-confirmed wallet revision and balance.
 7. Allocate the per-lease grant/spend budgets (maximum 7,200 seconds each); the server stores the budget as reserved authority and does not debit the actual reward wallet at issuance.
 8. Set expiry to the earliest of server issue time + 24 hours and verified Premium offline entitlement expiry. Never extend entitlement.
-9. Persist the lease, device/key binding, policy version and reservation in the same database transaction.
+9. Persist the lease, device/key binding, policy version and set wallet-control.active_lease_id to this lease in the same database transaction. Commit and release the database row lock; subsequent wallet writes must re-check the persistent lease guard.
 10. Return a signed, device-bound lease envelope and the minimum wallet snapshot.
 
 The lease envelope contains:
@@ -77,7 +77,7 @@ The lease envelope contains:
 
 The server verifies its own lease signature during settlement. The client verifies the signature locally using a pinned public key. The client must not mint, widen, extend or transfer a lease.
 
-**No other device may mutate the account wallet while the lease is active or unresolved.** Online reads may show the last confirmed server balance plus the status that a lease is outstanding. Reward grant/spend requests from another device are rejected with a stable `LEASE_CONFLICT` response. The leased device sends all reward writes through its lease journal until the lease is closed and settled.
+**No other device may mutate the account wallet while the lease is active or unresolved.** This is enforced by checking the persistent active_lease_id guard inside every wallet-mutating transaction, not by keeping a database transaction/row lock open for the lease lifetime. Online reads may show the last confirmed server balance plus the status that a lease is outstanding. Reward grant/spend requests from another device are rejected with a stable `LEASE_CONFLICT` response. The leased device sends all reward writes through its lease journal until the lease is closed and settled.
 
 ## 4. Lease state machine
 
@@ -89,10 +89,13 @@ stateDiagram-v2
     ACTIVE --> REVOKED_PENDING: lost device / account risk
     SYNCING --> ACTIVE: partial batch, lease still valid
     SYNCING --> SETTLED: final contiguous journal accepted or resolved
+    SYNCING --> HELD_REVIEW: structural conflict / signature failure
     EXPIRED_PENDING --> SETTLED: sync within grace
-    REVOKED_PENDING --> SETTLED: review and settlement
-    EXPIRED_PENDING --> ORPHANED_CLOSED: grace deadline passed
-    REVOKED_PENDING --> ORPHANED_CLOSED: grace deadline passed
+    EXPIRED_PENDING --> HELD_REVIEW: structural conflict
+    REVOKED_PENDING --> HELD_REVIEW: loss/compromise report
+    HELD_REVIEW --> SETTLED: authorized review and settlement
+    EXPIRED_PENDING --> ORPHANED_CLOSED: deadline passed without complete journal
+    HELD_REVIEW --> ORPHANED_CLOSED: deadline passed without resolution
     SETTLED --> [*]
     ORPHANED_CLOSED --> [*]
 ```
@@ -101,11 +104,12 @@ Definitions:
 - `ACTIVE`: grant/spend may be recorded locally only while Premium offline entitlement and lease time are valid.
 - `SYNCING`: server is receiving ordered batches. A batch is idempotent; gaps do not allow later sequence numbers to commit.
 - `EXPIRED_PENDING`: authority to create new reward events has ended; a 72-hour settlement window remains.
-- `REVOKED_PENDING`: user reports a lost device, account/session is revoked, or security risk is detected. The server cannot remotely erase authority already cached offline; keep the full exposure reservation until expiry + grace.
-- `SETTLED`: all received events have a terminal accepted/rejected/held disposition; reservation is released and the wallet can be written online.
+- `REVOKED_PENDING`: user reports a lost device or account/session is revoked. The server cannot remotely erase authority already cached offline; keep the full exposure reservation until expiry + grace, and move all not-yet-settled events to `HELD_REVIEW`.
+- `HELD_REVIEW`: a structural integrity conflict or loss/compromise report suspends automatic settlement. Events remain immutable and wallet writes stay guarded until an authorized review decision or deadline closure.
+- `SETTLED`: all received events have a terminal accepted/rejected/review-resolved disposition; clear active_lease_id and release the reservation so normal wallet writes can resume.
 - `ORPHANED_CLOSED`: no valid journal arrived by the settlement deadline. Unreceived local events remain unconfirmed and can never be credited later. Preserve confirmed wallet state and an audit record.
   
-A closed early lease can release the wallet mutation lock after complete settlement, but the same account cannot receive another offline lease until the lease's original 24-hour issuance window has elapsed. This prevents quick close/reissue from resetting offline budgets.
+A closed early lease can clear active_lease_id after complete settlement, but the same account cannot receive another offline lease until the lease's original 24-hour issuance window has elapsed. This prevents quick close/reissue from resetting offline budgets.
 
 ## 5. Offline event contract
 
@@ -182,7 +186,7 @@ Server/API validation:
 4. Verify each device signature and canonical event hash.
 5. Apply rate/size limits; reject oversized batches before database work.
 6. Verify strict sequence continuity from `last_settled_sequence + 1` and the previous hash. Never settle event N+1 before N.
-7. Invoke one database transaction for the batch. Lock the lease and wallet rows in a fixed order to avoid deadlock.
+7. Invoke one database transaction for the batch. Lock the wallet-control row first, then the lease row, in this fixed order everywhere to avoid deadlock; verify active_lease_id matches this lease.
 8. For each event in sequence, re-check uniqueness, policy version, lease budgets and current replayed balance.
 9. For GRANT, validate eligibility, amount, cumulative grant budget and 7,200-second wallet cap. Add a ledger credit only if all checks pass.
 10. For SPEND, validate cumulative spend budget and that the replayed server balance is sufficient at that sequence. Add a ledger debit only if covered.
@@ -216,7 +220,7 @@ Stable reason codes include:
 1. User reports device lost or account compromise; server revokes account sessions and marks the lease `REVOKED_PENDING`. All not-yet-settled events from that lease are held for review rather than automatically accepted, because the server cannot independently prove whether they were created before or after the loss/compromise report.
 2. Because the lost device may remain offline, revocation is not represented as an immediate remote kill switch. Keep its maximum 7,200-second grant and 7,200-second spend reservations until the original lease expiry plus 72 hours.
 3. No replacement offline lease and no other device wallet writes are allowed while the old lease is unresolved. Read-only status can still show the last confirmed balance.
-4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; every un-settled event stays held until manual review is recorded. Events cannot extend lease authority.
+4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; every un-settled event stays held until an authorized reviewer records a resolution. Events cannot extend lease authority.
 5. At the fixed settlement deadline, if no complete valid journal is available, mark the lease `ORPHANED_CLOSED`, release the reservation, preserve the server-confirmed wallet balance, and permanently reject later events from that lease.
 6. A reinstall/new device uses a new installation ID and key. It never inherits the old lease or pending local journal.
 7. Inform users before device transfer/uninstall that pending local transactions are not server-confirmed and may be unrecoverable if the device/key is lost.
@@ -225,7 +229,8 @@ The 72-hour grace is a proposed operational settlement window requiring Product 
 
 ## 11. Reboot and time rules
 
-- Record `SystemClock.elapsedRealtime()` at lease activation and for measured intervals. It is monotonic and includes deep sleep; `System.currentTimeMillis()` is adjustable and is not a security timer.
+- Before requesting a lease, persist a local issue-attempt marker and capture `SystemClock.elapsedRealtime()` plus a boot marker. The signed server envelope includes `server_issued_at` and `expires_at`; calculate the local remaining allowance conservatively from server time relative to the request-start anchor, so network delay shortens rather than extends the lease. This local anchor is still a client-side risk signal, not proof against a rooted device.
+- Record `SystemClock.elapsedRealtime()` for measured foreground intervals. It is monotonic and includes deep sleep; `System.currentTimeMillis()` is adjustable and is not a security timer.
 - Bind the lease journal to a boot marker captured at issue. The marker is a continuity hint, not hardware proof.
 - If boot marker differs, the marker is unavailable, or elapsed time becomes inconsistent, stop creating offline grants/spends and fail open. Preserve pre-reboot events for sync within the normal grace.
 - Never infer post-reboot offline elapsed time by subtracting wall-clock timestamps.
@@ -237,7 +242,7 @@ The 72-hour grace is a proposed operational settlement window requiring Product 
 
 | Table | Purpose | Client direct writes |
 |---|---|---|
-| `private.reward_wallets` | One account row: confirmed balance, ledger revision, lease control | None |
+| `private.reward_wallets` | One account row: confirmed balance, ledger revision, active_lease_id and lease issuance-window control | None |
 | `private.reward_ledger` | Append-only accepted GRANT/SPEND/ADJUSTMENT/REVERSAL | None |
 | `private.reward_offline_leases` | Lease claims, signature, device, windows, budgets, cursor, state | None |
 | `private.reward_offline_events` | Event inbox, payload hash, sequence, disposition, reason | None |
@@ -262,13 +267,13 @@ Supabase documentation: [Database Functions](https://supabase.com/docs/guides/da
 
 ### 12.3 Atomic wallet write
 
-All writes serialize on the wallet row:
-1. Lock wallet and lease control rows.
+All writes serialize on the wallet-control row. Use a short transaction and never hold a row lock across offline time:
+1. Lock wallet-control row, then lease row when present; verify active_lease_id for every write path.
 2. Check lease/device/account and idempotency keys.
 3. Check ledger balance and remaining budgets.
 4. Insert immutable ledger/event rows.
 5. Update the cached wallet projection and revision.
-6. Advance lease sequence/hash counters.
+6. Advance lease sequence/hash counters; when fully settled, clear active_lease_id in this same transaction.
 7. Commit once.
 
 Do not use client read → calculate → write. Use constraints as backstops for `balance BETWEEN 0 AND 7200`, positive integer amounts, per-activity grant cap and uniqueness. A trigger/privilege rule must prevent ledger UPDATE/DELETE; corrections are new rows.
