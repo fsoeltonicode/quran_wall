@@ -7,6 +7,10 @@
 
 **Source-of-truth rule:** the Markdown baseline files are authoritative. Update them first whenever the Product Owner approves a change. Keep any external reading/print copy synchronized, but do not maintain a conflicting copy in this repository.
 
+## Consolidated findings register
+
+- [External review findings register — 15 December 2026](reviews/2026-12-15-consolidated-findings-register.md) — 20 prioritized findings, impacts, corrective actions, closure criteria, and release gates.
+
 ## Research review
 
 - [Independent research revalidation — 15 December 2026](reviews/2026-12-15-independent-research-review.md) — source-based review across Android, Google Play, Flutter/Kotlin, Supabase/PostgreSQL, Quran AI, and Indonesian child-safety requirements.
