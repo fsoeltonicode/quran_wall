@@ -7,12 +7,12 @@ These instructions apply to every AI-assisted coding session in this repository.
 Before proposing or changing code, read:
 
 1. `README.md`
-2. `docs/baseline/00-product-vision-v1.0.md`
-3. `docs/baseline/01-technical-feasibility-v1.0.md`
+2. `docs/baseline/00-product-vision-v1.1.md`
+3. `docs/baseline/01-technical-feasibility-v1.1.md`
 4. `docs/workflow/VIBE_CODING_PROTOCOL.md`
 5. Relevant ADRs in `docs/decisions/`
 
-The two Markdown baseline files are canonical. Their `.docx` companions are reading copies.
+The current canonical product and technical baselines are `00-product-vision-v1.1.md` and `01-technical-feasibility-v1.1.md`. The v1.0 baseline files are retained as historical decision context. Markdown is authoritative; any `.docx` companion is only a reading copy.
 
 ## 2. Decision hierarchy
 
@@ -74,7 +74,8 @@ When application code exists:
 
 ## 7. Android blocker and AI guardrails
 
-- AccessibilityService is a PoC candidate, not assumed production-approved. Do not bypass Google Play policy or Android user controls.
+- AccessibilityService is a PoC candidate, not assumed production-approved. The current implementation under `poc/android-blocker/` is detection-only for one test package and must not be described as blocking. Do not bypass Google Play policy or Android user controls.
+- A passing detection test does not approve an intervention UI or production blocker. Any overlay/intervention is a separate design and policy gate.
 - Do not use `QUERY_ALL_PACKAGES` as a shortcut; follow the curated/targeted app catalog baseline.
 - Do not describe the blocker as 100% bypass-proof.
 - AI outcomes must preserve the baseline states such as `PASSED`, `RETRY`, `UNCERTAIN`, and `SELF_CONFIRMED` where applicable.
@@ -83,7 +84,7 @@ When application code exists:
 
 ## 8. CI/CD and APK delivery target
 
-Once the Flutter/Android scaffold exists, implement GitHub Actions to:
+The standalone Gate 0 detection PoC has its own workflow under `.github/workflows/android-blocker-poc.yml`. Do not confuse that isolated test project with the future Flutter product application. Once the Flutter/Android product scaffold exists, implement its separate GitHub Actions pipeline to:
 
 - run on pull requests and pushes to `main`;
 - validate formatting, static analysis, and tests;
