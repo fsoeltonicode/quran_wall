@@ -107,7 +107,7 @@ Trade-offs:
 
 ## Approval and acceptance gates before production
 
-- Product Owner explicitly approves the visible pending/rejected/review UX, independent 7,200-second offline grant/spend quotas and the 72-hour settlement grace.
+- Product Owner explicitly approves the visible pending/rejected/review UX, the 7,200-second offline grant quota, the spend ceiling of opening confirmed balance + 7,200 seconds (maximum 14,400 seconds), and the 72-hour settlement grace.
 - Supabase migrations, table/function grants, RLS and server-only write path are reviewed.
 - Unit/property, replay, idempotency, concurrency, rejection, reboot, late sync and lost-device tests pass.
 - Real Android device/OEM offline, process-death, reboot and storage tests pass.
