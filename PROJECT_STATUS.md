@@ -2,7 +2,7 @@
 
 **As of:** 15 December 2026  
 **Current milestone:** Gate 0 — Android foreground-detection PoC  
-**Overall state:** A standalone Kotlin detection-only PoC is implemented. GitHub Actions run 49533185372 passed unit-test and debug APK assembly tasks and uploaded an APK artifact. Physical-device/OEM testing and policy assessment remain pending. Product Vision v1.1 and Technical Feasibility v1.1 are merged to main; Tilawa v3 Lite is the approved primary AI PoC candidate. A complete offline Reward security design proposal is prepared on branch `codex/offline-reward-security`; Product Owner sign-off and all Gate 4 implementation tests remain pending.
+**Overall state:** A standalone Kotlin detection-only PoC is implemented. GitHub Actions run 49533185372 passed unit-test and debug APK assembly tasks and uploaded an APK artifact. Physical-device/OEM testing and policy assessment remain pending. Product Vision v1.1 and Technical Feasibility v1.1 are merged to main; Tilawa v3 Lite is the approved primary AI PoC candidate. The offline Reward security model and its parameters (7,200-second provisional grant budget, spend ceiling of lease-start confirmed balance + 7,200 seconds, and 72-hour settlement grace) were approved by the Product Owner on 15 December 2026. PR #4 records the model; Gate 4 implementation and verification remain pending.
 
 ## Completed
 
@@ -10,7 +10,7 @@
 - Technical Feasibility v1.1 aligned with Product Vision v1.1, including approved Tilawa v3 Lite PoC priority and Kotlin single-writer native state ownership.
 - PR #1 merged to main: documentation, ADRs, and consolidated findings register.
 - ADR-0002 updated to accept a detection-only Gate 0 PoC while keeping intervention and production approval pending.
-- Offline Reward security proposal prepared on `codex/offline-reward-security`: ADR-0007, threat model, lease/transaction contract and detailed security test plan. It defines bounded provisional offline grant/spend quotas, exclusive account lease, atomic settlement, idempotency, lost-device/orphan recovery and unbacked-spend review. Quotas/recovery UX await Product Owner approval.
+- Offline Reward security proposal prepared on `codex/offline-reward-security`: ADR-0007, threat model, lease/transaction contract and detailed security test plan. It defines bounded provisional offline grant/spend quotas, exclusive account lease, atomic settlement, idempotency, lost-device/orphan recovery and unbacked-spend review. Quotas and recovery window approved by Product Owner on 15 December 2026; final pending/rejected/review UX and runtime implementation remain pending.
 - Standalone Kotlin Android PoC added for one explicitly selected test package (com.android.chrome).
 - PoC disclosure/consent screen, local observation counter, exact package/event filter, and four unit test cases added.
 - GitHub Actions workflow ran successfully: :app:testDebugUnitTest and :app:assembleDebug completed; debug APK artifact uploaded (workflow run 49533185372).
@@ -41,4 +41,4 @@
 6. Record Gate 0 as GO / CONDITIONAL GO / NO-GO. If the policy or technical pathway is unacceptable, use the reminder/commitment fallback.
 7. Proceed to M1 Flutter/Kotlin product scaffold only after the relevant Gate 0 decision.
 
-No production blocker, offline wallet spending, subscription, AI scoring, social, or child-account feature should be presented as complete until its defined proof/policy gates pass. The Reward design proposal does not itself close Gate 4: offline spending remains NO-GO for production until the Product Owner approves the proposed budgets and recovery window, the backend/mobile implementation is completed, and the security/device test plan passes.
+No production blocker, offline wallet spending, subscription, AI scoring, social, or child-account feature should be presented as complete until its defined proof/policy gates pass. The Reward design proposal does not itself close Gate 4: offline spending remains NO-GO for production until the backend/mobile implementation is completed, the final pending/rejected/review UX is approved, and the security/device test plan passes.
