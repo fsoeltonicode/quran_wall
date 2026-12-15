@@ -182,17 +182,19 @@ Each sync request submits a contiguous batch with:
 Server/API validation:
 1. Validate TLS request, Supabase Auth token and current account session.
 2. Derive account ID from verified `sub`; verify the lease belongs to that account.
-3. Verify the server lease signature, lease state/deadline, device ID and public-key binding.
+3. Verify the persisted server-issued lease, lease state and fixed settlement deadline, device ID and public-key binding.
 4. Verify each device signature and canonical event hash.
-5. Apply rate/size limits; reject oversized batches before database work.
-6. Verify strict sequence continuity from `last_settled_sequence + 1` and the previous hash. Never settle event N+1 before N.
-7. Invoke one database transaction for the batch. Lock the wallet-control row first, then the lease row, in this fixed order everywhere to avoid deadlock; verify active_lease_id matches this lease.
-8. For each event in sequence, re-check uniqueness, policy version, lease budgets and current replayed balance.
-9. For GRANT, validate eligibility, amount, cumulative grant budget and 7,200-second wallet cap. Add a ledger credit only if all checks pass.
-10. For SPEND, validate cumulative spend budget and that the replayed server balance is sufficient at that sequence. Add a ledger debit only if covered.
-11. A spend made locally from a grant that is rejected during settlement is `UNBACKED_SPEND`: do not drive the server wallet negative, do not debit unrelated future rewards, preserve the event and open a review/risk incident. Do not silently confiscate previously confirmed rewards.
-12. Persist per-event outcomes, accepted ledger entries, the updated wallet projection/revision, counters, last sequence/hash and audit metadata in the same transaction.
-13. Return the authoritative server balance, revision, accepted/rejected/held events and stable reason codes. Local UI reconciles by event ID; no last-write-wins.
+5. For every event, check boot_session_id and elapsed_realtime_ms against the conservative lease time window captured at issue. The app must stop creating events after its local monotonic deadline. This check is a consistency/risk signal only: the server cannot cryptographically prove offline event time on a user-controlled device.
+6. Treat the 72-hour period as sync/settlement grace only. Event time must still fall within the original lease authority window; no grant/spend created during grace is accepted.
+7. Apply rate/size limits; reject oversized batches before database work.
+8. Verify strict sequence continuity from `last_settled_sequence + 1` and the previous hash. Never settle event N+1 before N.
+9. Invoke one database transaction for the batch. Lock the wallet-control row first, then the lease row, in this fixed order everywhere to avoid deadlock; verify active_lease_id matches this lease.
+10. For each event in sequence, re-check uniqueness, policy version, lease budgets and current replayed balance.
+11. For GRANT, validate eligibility, amount, cumulative grant budget and 7,200-second wallet cap. Add a ledger credit only if all checks pass.
+12. For SPEND, validate cumulative spend budget and that the replayed server balance is sufficient at that sequence. Add a ledger debit only if covered.
+13. A spend made locally from a grant that is rejected during settlement is `UNBACKED_SPEND`: do not drive the server wallet negative, do not debit unrelated future rewards, preserve the event and open a review/risk incident. Do not silently confiscate previously confirmed rewards.
+14. Persist per-event outcomes, accepted ledger entries, the updated wallet projection/revision, counters, last sequence/hash and audit metadata in the same transaction.
+15. Return the authoritative server balance, revision, accepted/rejected/held events and stable reason codes. Local UI reconciles by event ID; no last-write-wins.
 
 **Atomicity:** a structural failure (bad signature, hash-chain break, sequence conflict, wrong device/lease) places the lease on hold and commits no later sequence. A validly structured business rejection (e.g. unsupported model or grant over policy) is recorded as rejected and later sequence events can be replayed against the balance after that rejected event. Each accepted/rejected chunk and its cursor update commit atomically.
 
@@ -272,7 +274,7 @@ Supabase documentation: [Database Functions](https://supabase.com/docs/guides/da
 
 ### 12.3 Atomic wallet write
 
-All writes serialize on the wallet-control row. Use a short transaction and never hold a row lock across offline time:
+All writes serialize on the wallet-control row. Use a short transaction and never hold a row lock across offline time. The active_lease_id guard applies to every wallet-mutating path, including online grant/spend and administrative adjustments (which must be queued or explicitly handled through the lease settlement policy):
 1. Lock wallet-control row, then lease row when present; verify active_lease_id for every write path.
 2. Check lease/device/account and idempotency keys.
 3. Check ledger balance and remaining budgets.
