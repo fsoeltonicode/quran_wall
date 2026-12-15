@@ -14,7 +14,7 @@ A test suite is acceptable only when it proves both positive and negative behavi
 
 - Server balance is an integer and always satisfies `0 <= balance_seconds <= 7200`.
 - A single accepted grant satisfies `0 < amount_seconds <= 1800`.
-- For one lease, gross accepted grants never exceed its signed grant budget (maximum 7200 seconds); gross accepted spends never exceed its signed spend budget (maximum 7200 seconds).
+- For one lease, gross accepted grants never exceed 7,200 seconds; gross accepted spends never exceed the signed spend budget (lease-start confirmed balance + 7,200 seconds, maximum 14,400 seconds). Spend beyond the opening confirmed balance is never more than 7,200 seconds.
 - The server-replayed balance at each event sequence is sufficient for each accepted spend and never becomes negative.
 - One eligible activity creates at most one accepted grant.
 - One event/idempotency key changes the ledger at most once.
@@ -38,7 +38,7 @@ A test suite is acceptable only when it proves both positive and negative behavi
 | U-07 | Explicit `SELF_CONFIRMED` manual path | Recorded as self-attested; never labelled AI-verified |
 | U-08 | AI result from non-approved production model version | No production grant |
 | U-09 | Cumulative offline grant budget reaches 7,200 seconds | Next offline grant is held/rejected; spend does not reset grant budget |
-| U-10 | Cumulative offline spend budget reaches 7,200 seconds | No additional offline spend; grant does not reset spend budget |
+| U-10 | Cumulative offline spend reaches opening confirmed balance + 7,200 seconds | No additional offline spend; unbacked spend exposure never exceeds 7,200 seconds |
 | U-11 | Spend exceeds local/server available balance | No negative balance; `INSUFFICIENT_BALANCE` or `UNBACKED_SPEND` |
 | U-12 | Two target apps visible in multi-window simultaneously | Shared timer decrements once, not once per app |
 | U-13 | Target goes background / session stops | Spend clock stops; unmeasured time is not guessed |
