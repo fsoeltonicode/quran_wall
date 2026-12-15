@@ -14,11 +14,11 @@
 | Premium offline entitlement cache | 86,400 seconds maximum | Separate from reward balance |
 | Reward offline lease | 86,400 seconds maximum | Device-bound spending/grant authority; never lengthens Premium |
 | Offline grant budget | 7,200 seconds per lease window | Security ceiling on cumulative provisional grants within one lease |
-| Offline spend budget | 7,200 seconds per lease window | Security ceiling on cumulative provisional spend within one lease |
+| Offline spend budget | Lease-start confirmed balance + 7,200 seconds (maximum 14,400 seconds) | Covers opening confirmed minutes plus one wallet-cap worth of offline grants; unbacked exposure is at most 7,200 seconds |
 | Lease settlement grace | 72 hours after lease expiry | Late upload period; does not extend authority to grant or spend |
 | Active/unresolved reward lease | One per account | No second device authority until settlement or orphan closure |
 
-The 120-minute per-lease grant and spend budgets are **security quotas**, not Reward balance, reward expiry or a new global online earning rule. They limit provisional offline exposure to one wallet-sized budget for each direction. A lease cannot be renewed or replaced to reset either budget inside its 24-hour window.
+The 120-minute per-lease grant budget is a **security quota**, not Reward balance, reward expiry or a global online earning rule. The spend budget is set once to opening confirmed balance + 120 minutes (maximum 240 minutes), so the user can spend opening minutes and then spend newly earned offline minutes. If every provisional grant is rejected, the maximum unbacked spend remains 120 minutes. A lease cannot be renewed or replaced to reset these budgets inside its 24-hour window.
 
 ## 2. Authority model
 
