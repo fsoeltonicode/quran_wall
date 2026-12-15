@@ -32,7 +32,7 @@ No model is chosen for production by this ADR. Do not compare WER/PER values acr
 | Candidate | Reported characteristics | License and limitations |
 |---|---|---|
 | Tilawa v3 Lite | ~24.87 MB; model card reports 98.3% precision / 82.9% recall over 388 held-out learner clips, phone PER 16.06%, qdat PER 2.68% | SDK code MIT; weights CC BY 4.0. Hafs; child voices not evaluated; hadr outside scope. |
-| Golden Quran Tasmee Engine | ~24.6 MB weights; repo reports 0.92% studio PER, 1.04% noisy three-ayah PER, 3.31% ordinary user recordings | Code Unlicense; weights CC BY-SA 4.0. Hafs only; child voices harder; detailed Tajweed coverage incomplete. |
+| Golden Quran Tasmee Engine | ~24.6 MB weights; repo reports 0.92% studio PER, 1.04% noisy three-ayah PER, 3.31% ordinary user recordings | Code Unlicense; weights CC BY-SA 4.0. Model license permits use in free/paid apps with attribution and training-data credits; changed/retrained weights stay CC BY-SA 4.0. Tanzil-derived token/span data has separate CC BY 3.0 terms. Hafs only; child voices harder; detailed Tajweed coverage incomplete. |
 | Abdou quran-asr-small | 33M parameters, ~36 MB int8 ONNX; model card reports overall WER/CER 4.49/2.17 and phone WER/CER 10.45/2.84 | Model card lists MIT; training data has separate terms. ASR is not a Tajweed grader. |
 
 ## Validation / acceptance criteria
