@@ -57,14 +57,16 @@ A test suite is acceptable only when it proves both positive and negative behavi
 | U-26 | Lease is revoked after loss/compromise report while device offline | Server marks REVOKED_PENDING then HELD_REVIEW; un-settled events held for manual review; reservation retained through expiry + grace; no second lease |
 | U-27 | Lost device does not return by deadline | Orphan closed; confirmed balance preserved; later upload rejected |
 | U-28 | Lost/compromised device returns within settlement grace | Original events undergo signature/order/policy validation and remain held until reviewer explicitly resolves them |
+| U-29 | HELD_REVIEW deadline passes without a reviewer decision | Close as ORPHANED_CLOSED with no automatic credit; retain audit/appeal references; late uploads are rejected |
 | U-29 | New device requests lease while old lease unresolved | `ACCOUNT_LEASE_CONFLICT`; no second reservation |
-| U-30 | New lease requested before original 24h issuance window ends | Denied; early sync does not reset budgets |
-| U-31 | Structurally valid grant rejected, followed by spend funded by confirmed balance | Replay continues; confirmed funds can still cover spend |
-| U-32 | Spend funded only by a rejected provisional grant | `UNBACKED_SPEND`; wallet never negative; review incident created |
-| U-33 | Manual correction approved | New adjustment/reversal row; prior ledger row unchanged |
-| U-34 | Reward lease expires | Offline blocker fails open; confirmed reward balance does not expire |
-| U-35 | Audio/transcript fields accidentally added to outbox | Schema/API allowlist rejects; privacy test fails |
-| U-36 | Multiple concurrent spends racing against one balance | Wallet row lock serializes; no overspend or lost update |
+| U-31 | New lease requested before original 24h issuance window ends | Denied; early sync does not reset budgets |
+| U-32 | Structurally valid grant rejected, followed by spend funded by confirmed balance | Replay continues; confirmed funds can still cover spend |
+| U-33 | Spend funded only by a rejected provisional grant | `UNBACKED_SPEND`; wallet never negative; review incident created |
+| U-34 | Manual correction approved | New adjustment/reversal row; prior ledger row unchanged |
+| U-35 | Reward lease expires | Offline blocker fails open; confirmed reward balance does not expire |
+| U-36 | Audio/transcript fields accidentally added to outbox | Schema/API allowlist rejects; privacy test fails |
+| U-37 | Multiple concurrent spends racing against one balance | Wallet-control row lock serializes; no overspend or lost update |
+| U-38 | HELD_REVIEW reaches settlement deadline without reviewer decision | Close as ORPHANED_CLOSED; unresolved events receive no credit and remain auditable; release guard; reject later lease uploads |
 
 Property-based testing must generate random event sequences, retries, duplicated IDs, out-of-order batches, grants, spends, and lease transitions. After every accepted/rejected operation, assert every invariant in section 2. Include a deterministic seed for every failing generated case.
 
