@@ -103,7 +103,7 @@ Dengan demikian, semua rekomendasi berikut adalah pembaruan dokumen dan keputusa
 | Kandidat | Kegunaan PoC | Bukti self-reported | Lisensi / batas |
 |---|---|---|---|
 | Tilawa v3 Lite | Recitation tracking and memorization mismatch | 24.87 MB; 388 held-out learner clips; reported precision 98.3%, recall 82.9%; phone PER 16.06%; qdat PER 2.68% | SDK code MIT; weights CC BY 4.0. Hafs; child voices not evaluated; hadr fast outside tested scope. |
-| Golden Quran Tasmee Engine | Android-native comparison | 24.6 MB model; repo reports 0.92% studio PER, 1.04% noisy 3-ayah, 3.31% ordinary user recordings; 78.3% of planted word mistakes caught; 2% correct recitations had any marked word | Code Unlicense; weights CC BY-SA 4.0. Hafs only; child voices harder; several detailed Tajweed dimensions not assessed; newer repository, require maturity review. |
+| Golden Quran Tasmee Engine | Android-native comparison | 24.6 MB model; repo reports 0.92% studio PER, 1.04% noisy 3-ayah, 3.31% ordinary user recordings; 78.3% of planted word mistakes caught; 2% correct recitations had any marked word | Code Unlicense; weights CC BY-SA 4.0. The model license permits free/paid app use with attribution and training-data credits; adapted/retrained weights must remain CC BY-SA 4.0. Tanzil-derived token/span data has separate CC BY 3.0 obligations. Hafs only; child voices harder; detailed Tajweed coverage incomplete; require maturity review. |
 | Abdou quran-asr-small | ASR baseline, not complete recitation scorer | 33M parameters; ~36 MB int8 ONNX; overall WER/CER 4.49/2.17; phone subset WER/CER 10.45/2.84 | Model card lists MIT; training dataset terms must be reviewed separately. ASR is not Tajweed grading. |
 
 No production model selected. All metrics originate from model/developer claims and must not be presented as independently reproduced. Use a single speaker-disjoint blind benchmark, identical normalisation, same target passages, labelled error types, child/adult strata, phone/studio/noise/tempo, confidence calibration, FP/FN, memory, latency, battery, thermal, and licensing provenance. Do not treat model output as religious authority or automatic final proof of worship activity.
@@ -195,7 +195,7 @@ No product pricing, product scope, reward caps/expiry, or launch country was cha
 - [Tilawa repository and Android/Flutter SDK](https://github.com/yazinsai/tilawa)
 - [Tilawa v3 model release](https://github.com/yazinsai/tilawa/releases/tag/models-v3)
 - [Golden Quran Tasmee Engine](https://github.com/Golden-Quran/tasmee-engine)
-- [Golden Quran model license](https://github.com/Golden-Quran/tasmee-engine/blob/main/MODEL_LICENSE.md)
+- [Golden Quran model license](https://github.com/Golden-Quran/tasmee-engine/blob/main/MODEL_LICENSE.md) — permits paid-app use with attribution; adapted/retrained weights remain CC BY-SA 4.0.
 - [Golden Quran NOTICE](https://github.com/Golden-Quran/tasmee-engine/blob/main/NOTICE)
 - [Abdou quran-asr-small model card](https://huggingface.co/Abdou/quran-asr-small)
 - [Tanzil text license](https://tanzil.net/docs/text_license)
