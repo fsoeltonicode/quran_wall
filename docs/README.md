@@ -19,15 +19,9 @@
 ## Gate 0 — Android App Blocker
 
 - [Android blocker design and proof plan](gate0/00-android-blocker-design.md) — detection-only first sub-gate, safety boundaries, architecture and exit criteria.
-- [Manual device test plan](gate0/01-manual-device-test-plan.md) — physical-device test cases; all results remain Not run until observed.
-- [Google Play policy review checklist](gate0/02-google-play-policy-review-checklist.md) — preparation checklist, not a submission or approval.
-- [Standalone Kotlin PoC](../poc/android-blocker/README.md) — one-package foreground detection test, no blocking or overlay.
-
-## Gate 0 — Android App Blocker
-
-- [Android blocker design and proof plan](gate0/00-android-blocker-design.md) — detection-only first sub-gate, safety boundaries, architecture and exit criteria.
 - [Manual device test plan](gate0/01-manual-device-test-plan.md) — physical-device test cases; results remain Not run until observed.
 - [Google Play policy review checklist](gate0/02-google-play-policy-review-checklist.md) — preparation checklist, not a submission or approval.
+- [CI build result](gate0/03-ci-build-result.md) — successful unit-test and debug APK assembly tasks; physical-device tests remain pending.
 - [Standalone Kotlin PoC](../poc/android-blocker/README.md) — one-package foreground detection test, no blocking or overlay.
 
 ## Architecture Decision Records
