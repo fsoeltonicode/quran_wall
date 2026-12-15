@@ -1,7 +1,7 @@
 # Quran App Blocker
 
 **Official repository:** https://github.com/fsoeltonicode/quran_wall  
-**Product baseline:** Product Vision v1.0  
+**Product baseline:** Product Vision v1.1 (Product Vision v1.0 retained as history)  
 **Technical baseline:** Technical Feasibility v1.1  
 **Initial repository baseline:** 15 December 2026
 
@@ -31,10 +31,11 @@ The Markdown files in this repository are the canonical source for planning, pro
 
 | Document | Canonical baseline |
 |---|---|
-| 00 — Product Vision v1.0 | [Open](docs/baseline/00-product-vision-v1.0.md) |
+| 00 — Product Vision v1.1 | [Open](docs/baseline/00-product-vision-v1.1.md) |
+| 00 — Product Vision v1.0 (history) | [Open](docs/baseline/00-product-vision-v1.0.md) |
 | 01 — Technical Feasibility v1.1 | [Open](docs/baseline/01-technical-feasibility-v1.1.md) |
 
-Start with [the documentation index](docs/README.md), [the independent research revalidation](docs/reviews/2026-12-15-independent-research-review.md), and [the AI coding instructions](AGENTS.md). The previous Technical Feasibility v1.0 file is retained as historical baseline.
+Start with [the documentation index](docs/README.md), [the independent research revalidation](docs/reviews/2026-12-15-independent-research-review.md), and [the AI coding instructions](AGENTS.md). Product Vision v1.0 and Technical Feasibility v1.0 are retained as historical baselines.
 
 ## Product direction at a glance
 
@@ -43,7 +44,7 @@ Start with [the documentation index](docs/README.md), [the independent research 
 - **Business model:** 3-day eligible trial, then Premium; initial Indonesia reference prices are Rp59.000/month and Rp499.000/year.
 - **Family experience:** designed from age 3 with age-appropriate feature restrictions and guardian involvement; this is not approval to expose every feature to every age group.
 - **Quran Reward:** shared 120-minute balance, maximum 30-minute grant per activity, no expiry; offline grant/use is supported through a local pending ledger and server reconciliation, subject to the 24-hour entitlement lease and one active offline device per account in the MVP.
-- **AI:** on-device/offline remains PoC-only. Product Vision v1.0 keeps Tilawa v2 Lite as the initial PoC candidate and Abdou quran-asr-small as the ASR comparator; Technical Feasibility v1.1 adds Tilawa v3 Lite and Golden Quran Tasmee Engine to the evaluation pool. No production model is selected, and replacing the v2 priority requires Product Owner approval.
+- **AI:** on-device/offline remains PoC-only. Product Vision v1.1 records the Product Owner decision: Tilawa v3 Lite is the primary PoC candidate, Golden Quran Tasmee Engine is the Android-native comparator, and Abdou quran-asr-small is the ASR baseline. No production model is selected.
 - **Safety:** fail-open and Emergency Access remain core principles. AccessibilityService is not considered production-approved until the relevant proof-of-concept and policy gates pass.
 
 The detailed requirements, exceptions, and release gates are defined in the two baseline documents; this summary does not override them.
@@ -79,4 +80,4 @@ All changes that affect approved product scope, monetization, age groups, reward
 
 ## Research revalidation
 
-The technical baseline was revalidated on 15 December 2026 against current Android/Google Play, Flutter, Supabase, Indonesian child-protection regulations, and Quran AI model/license sources. See [Technical Feasibility v1.1](docs/baseline/01-technical-feasibility-v1.1.md) and the [full review report](docs/reviews/2026-12-15-independent-research-review.md). This update does not change the Product Vision v1.0 product scope or approved reward limits.
+The technical baseline was revalidated on 15 December 2026 against current Android/Google Play, Flutter, Supabase, Indonesian child-protection regulations, and Quran AI model/license sources. See [Technical Feasibility v1.1](docs/baseline/01-technical-feasibility-v1.1.md) and the [full review report](docs/reviews/2026-12-15-independent-research-review.md). Product Vision v1.1 preserves the Product Vision v1.0 product scope and approved reward limits; the approved change is the AI PoC candidate priority.
