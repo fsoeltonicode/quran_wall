@@ -863,7 +863,7 @@ Sumber resmi dan sumber pengembang diperiksa ulang untuk revisi ini pada **15 De
 | R08 | [Flutter — Architectural overview](https://docs.flutter.dev/resources/architectural-overview) | Integrasi Flutter dengan native Android. |
 | R09 | [Flutter — Architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations) | Pemisahan UI/data, repository pattern, dan struktur aplikasi. |
 | R10 | [Android Developers — Background activity launch restrictions](https://developer.android.com/guide/components/activities/secure-bal) | Pembatasan meluncurkan Activity dari background. |
-| R11 | [Tilawa — Tilawa v2 technical overview](https://tilawa.dev/blog/tilawa-v2) | Kandidat PoC awal yang ditetapkan Product Vision v1.0; perlu screening maintenance, availability, dan compatibility sebelum uji. |
+| R11 | [Tilawa — Tilawa v2 technical overview](https://tilawa.dev/blog/tilawa-v2) | Historical reference for the superseded Product Vision v1.0 PoC candidate; not an active implementation instruction under Product Vision v1.1. |
 | R12 | [Hugging Face — quran-asr-small model card](https://huggingface.co/Abdou/quran-asr-small) | Comparator ASR yang ditetapkan Product Vision v1.0; detail revalidasi teknisnya dilengkapi pada R44. |
 | R13 | [Tanzil — Text License](https://tanzil.net/docs/Text_License) | Ketentuan penggunaan teks, atribusi, tautan sumber, dan larangan perubahan teks. |
 | R14 | [AlQuran.cloud — Terms & Conditions](https://alquran.cloud/terms-and-conditions) | Ketentuan teks/terjemahan/recitation dan hak reciter untuk penggunaan komersial. |
