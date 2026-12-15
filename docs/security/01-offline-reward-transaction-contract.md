@@ -48,9 +48,9 @@ The client must enforce `0 <= local_projected_balance <= 7200`, but the server i
 
 For each lease:
 
-`sum(offline_grants) <= 7200` and `sum(offline_spends) <= 7200`
+`sum(offline_grants) <= 7200` and `sum(offline_spends) <= lease_start_confirmed_balance + 7200` (maximum 14,400 seconds)
 
-Each individual grant also satisfies `1 <= duration_seconds <= 1800`. These lease budgets are cumulative (gross), not a net balance calculation; spending cannot reset the grant budget and granting cannot reset the spend budget.
+Each individual grant also satisfies `1 <= duration_seconds <= 1800`. The grant budget is a cumulative gross quota. The spend budget is fixed at lease issue as opening confirmed balance plus the 7,200-second provisional grant budget; this allows the user to spend opening minutes and then spend earned offline minutes. The maximum spend not backed by opening confirmed balance is still capped at 7,200 seconds. Both budgets are fixed and cannot be reset by event retries or early sync.
 
 ## 3. Lease issuance contract
 
@@ -62,7 +62,7 @@ The authenticated client requests a lease. The lease reservation is a persistent
 4. Ensure there is no other active or unresolved lease.
 5. Enforce at most one lease issuance window per rolling 24 hours. An early close/settlement does not reset the 24-hour grant/spend quotas.
 6. Snapshot the server-confirmed wallet revision and balance.
-7. Allocate the per-lease grant/spend budgets (maximum 7,200 seconds each); the server stores the budget as reserved authority and does not debit the actual reward wallet at issuance.
+7. Allocate a 7,200-second gross provisional grant budget and a spend budget equal to the lease-start confirmed balance plus 7,200 seconds (maximum 14,400 seconds); the server stores these as reserved authority and does not debit the actual reward wallet at issuance.
 8. Set expiry to the earliest of server issue time + 24 hours and verified Premium offline entitlement expiry. Never extend entitlement.
 9. Persist the lease, device/key binding, policy version and set wallet-control.active_lease_id to this lease in the same database transaction. Commit and release the database row lock; subsequent wallet writes must re-check the persistent lease guard.
 10. Return a signed, device-bound lease envelope and the minimum wallet snapshot.
@@ -71,7 +71,7 @@ The lease envelope contains:
 - `lease_id`, `account_id`, `device_id`, installation/key identifier;
 - issue time, expiry, fixed settlement deadline and lease version;
 - wallet revision and starting confirmed balance;
-- maximum cumulative grant and spend budgets and their consumed counters;
+- maximum cumulative grant and spend budgets and their consumed counters; the spend ceiling equals opening confirmed balance + 7,200 seconds;
 - approved activity-policy/model versions and allowed activity-status values;
 - server nonce and signature algorithm/key version.
 
@@ -167,7 +167,7 @@ A SPEND event:
 - is measured using monotonic elapsed time within the lease boot session;
 - is counted once across all target apps and multi-window surfaces;
 - has start/end markers or deterministic chunks with no overlapping billed intervals;
-- cannot exceed the remaining local projected balance or the remaining 7,200-second lease spend budget;
+- cannot exceed the remaining local projected balance or the remaining spend budget calculated at lease issue (opening confirmed balance + 7,200 seconds);
 - is stopped when the target is no longer foreground, the lease expires, Premium offline entitlement expires, or boot continuity becomes uncertain.
 
 An app lifecycle interruption that makes time unprovable is not guessed from the wall clock. The client stops/reduces the measured interval conservatively and fails open. This can under-charge time, but must not over-debit a user or trap them.
@@ -220,7 +220,7 @@ Stable reason codes include:
 ## 10. Lost device, revocation and orphan policy
 
 1. User reports device lost or account compromise; server revokes account sessions and marks the lease `REVOKED_PENDING`. All not-yet-settled events from that lease are held for review rather than automatically accepted, because the server cannot independently prove whether they were created before or after the loss/compromise report.
-2. Because the lost device may remain offline, revocation is not represented as an immediate remote kill switch. Keep its maximum 7,200-second grant and 7,200-second spend reservations until the original lease expiry plus 72 hours.
+2. Because the lost device may remain offline, revocation is not represented as an immediate remote kill switch. Keep its 7,200-second provisional grant reservation and spend authority (opening confirmed balance + 7,200 seconds, at most 14,400 seconds total) until the original lease expiry plus 72 hours. The maximum potential spend beyond the opening confirmed balance is 7,200 seconds.
 3. No replacement offline lease and no other device wallet writes are allowed while the old lease is unresolved. Read-only status can still show the last confirmed balance.
 4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; every un-settled event stays held until an authorized reviewer records a resolution. Events cannot extend lease authority.
 5. At the fixed settlement deadline, if no complete valid journal or required review decision is available, mark the lease `ORPHANED_CLOSED`, close all unresolved events without credit (preserving immutable event and appeal references), release the reservation, preserve the server-confirmed wallet balance, and permanently reject later events from that lease. A later support-approved adjustment is a new ledger row, never a reopening of the lease.
