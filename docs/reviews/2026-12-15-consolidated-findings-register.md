@@ -359,6 +359,16 @@ The principal weaknesses remain unresolved feasibility and policy gates and the 
 
 **Overall assessment:** Quran Wall is technically plausible as a staged product, but its core blocker promise remains a major feasibility risk. The Reward offline security and settlement model is now documented as a proposal, not implemented or PO-approved. The next steps are to review that proposal, prove the blocker, implement/test the server-authoritative ledger and bounded lease, and establish privacy/child-safety controls before production commitments.
 
+## 5A. Privacy and child-safety documentation update — 15 December 2026
+
+A proposed remediation package has now been prepared on branch `codex/privacy-child-safety`:
+
+- **F-06:** SEC-12 and the ADR-0005 clarification distinguish the exact account-age rules from the separate high-risk social-networking rule. Product Owner and Indonesian counsel must approve the actual service/feature classification and proposed interim child social restrictions.
+- **F-07:** SEC-10 and SEC-11 provide the end-to-end threat model, field inventory, data flows, access matrix, processor register, proposed retention/deletion controls, rights-request process and incident response design. These are not an implemented DPIA, deployed control set or approved statutory retention schedule.
+- **F-17:** SEC-12 and SEC-13 define a proposed severity taxonomy, minimum report/block expectations, escalation and evidence handling, plus tests. No staffed moderation owner, coverage schedule, operational SOP or live report service has been established; child UGC/social remains disabled.
+
+**Disposition:** documentation design gap materially addressed, implementation/legal/operational findings remain OPEN. Do not mark F-06, F-07 or F-17 closed until the documented counsel/PO decisions, risk assessment and regulatory process, DPIA, technical tests and operating evidence are complete.
+
 ## 6. Review limitations
 
 This register is based on repository documentation and cited public primary sources available in the current review. It does not establish that:
