@@ -53,7 +53,7 @@ PP 17/2025, Permenkomdigi 9/2026, Kepmen 142/2026 and its amendment Kepmen 219/2
 | Foreground events | Event type, selected package and monotonic duration; Restricted | Timer for selected target app | Local domain layer; server only if essential and disclosed | Avoid history; aggregate/minimize and keep short |
 | Reward | Wallet, grants/spends, lease and minimal eligibility status; Restricted transaction data | Auditable Reward access | Private server schema, no client direct write | Legal/contract/dispute period; append-only ledger |
 | Billing | Purchase token, product, status and transaction ID; Secret/Restricted | Verify purchase/entitlement | Server-only token handling; safe status to app | Counsel sets statutory/platform retention; never log raw token |
-| Social/task | Account refs, invite state, constrained task text; Restricted / child data as applicable | Only if social gates pass; separate purpose | Child access OFF by default; private schema | While active; minimum case evidence under hold |
+| Task status | Task ID, assigner/participant refs, fixed task code, BELUM SELESAI/SELESAI; child data if linked | Deliver the assigned task and show completion state | Private schema; assigned parties and permitted guardian only | While task is active; delete/unlink on closure or request, subject to lawful retention |
 | Reports/moderation | Category, target ref, minimal evidence, reviewer action; high sensitivity | Protect users and investigate abuse | Restricted moderation role | Defined severity and lawful hold; no indefinite retention |
 | Security logs | Actor/account pseudonym, event ID, status and coarse build metadata; Restricted | Abuse detection and accountability | Restricted security sink; redact payloads | Proposed general TTL 30 days; incident evidence only for documented case |
 | Support | User-submitted issue and status; Restricted | Resolve support request or rights request | Least-privilege support; audio not accepted by default | Proposed 90 days after closure, subject to legal duty |
@@ -213,3 +213,8 @@ A named privacy/security incident owner and real escalation route are required b
 - Google Play Families: https://support.google.com/googleplay/android-developer/answer/9893335
 - Android privacy guidance: https://developer.android.com/privacy-and-security/about
 - OWASP MASVS Privacy: https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/
+
+
+## Task-status minimization addendum (Product Owner direction, 15 December 2026)
+
+The task-sharing feature displays only a fixed task catalogue label and BELUM SELESAI/SELESAI to assigned participants and permitted guardians. No audio, voice, transcript, score, verse-level progress, free text or attachment is included. The exact data contract is SEC-15. A separate local recitation/AI feature, if used, is not part of task sharing and must not attach its output to task records, notifications or task sync.
