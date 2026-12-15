@@ -12,9 +12,9 @@
 
 The documentation demonstrates good awareness of the hardest risks in Quran Wall. The strongest areas are the Kotlin ownership direction for native state, explicit fail-open principles, transactional reward-ledger thinking, Supabase privilege separation, and the decision not to select an AI model from vendor metrics alone.
 
-The principal weaknesses are unresolved feasibility and policy gates, several contradictions between the older body of Technical Feasibility v1.1 and its new revalidation section, and the absence of implementation evidence. The most material issue is the Android App Blocker: it is central to the product promise but still depends on a sensitive API, Android lifecycle behavior, OEM variation, and Google Play review.
+The principal weaknesses remain unresolved feasibility and policy gates and the absence of implementation evidence. The most material issue is the Android App Blocker: it is central to the product promise but still depends on a sensitive API, Android lifecycle behavior, OEM variation, and Google Play review. The offline Reward liability/settlement design has now been specified in ADR-0007 and supporting security documents on the current review branch; Product Owner sign-off and all engineering/device validation remain outstanding.
 
-**Recommendation:** correct documentation-level contradictions before treating PR #1 as an approved technical baseline. Continue M1 only as a limited foundation milestone. Prove or retire the blocker approach before committing to full product implementation. Keep offline spending, production AI scoring, and child/social release behind their gates.
+**Recommendation:** continue M1 only as a limited foundation milestone. Prove or retire the blocker approach before committing to full product implementation. The Reward design is ready for Product Owner review, but offline spending, production AI scoring, and child/social release must remain behind their respective approval and test gates.
 
 ## 2. Priority definitions
 
@@ -74,33 +74,33 @@ The principal weaknesses are unresolved feasibility and policy gates, several co
 
 **Remaining gate:** implementation tests, migration/recovery strategy, and proof that no dual-writer path exists.
 
-### F-04 — Offline reward spending lacks a completed reservation and liability model
+### F-04 — Offline Reward liability and settlement design specified; implementation gate remains open
 
 **Priority:** P1  
 **Area:** Reward economy, backend transactions, fraud controls  
-**Evidence/location:** Technical Feasibility §10.2, §13 Gate 4, §19.4; ADR-0003.
+**Evidence/location:** Technical Feasibility §10.2, §13 Gate 4, §19.4; ADR-0003/ADR-0007; docs/security/.
 
-**Finding:** The design identifies append-only ledgers, idempotency, a 24-hour lease, one active offline device, and server-side atomic operations. However, the actual amount of spend authority reserved for a device/lease, maximum outstanding liability, and settlement procedure are not yet decided.
+**Finding:** The earlier gap is addressed at design level on this branch. ADR-0007 and the transaction contract specify independent gross 7,200-second offline grant/spend budgets per lease, a maximum 24-hour device-bound lease, one active/unresolved lease per account, a wallet-write lock, a 72-hour settlement grace, ordered idempotent event settlement, unbacked-spend treatment, reboot fail-open, and lost-device/orphan closure. These are proposed technical controls; the Product Owner has not yet signed off the quotas, recovery window, or user-visible pending/rejection flow.
 
-**Impact:** A lost, modified, or never-returning device can leave the server unable to determine which offline spends are valid. A second device can create double-spend exposure if lease recovery is weak.
+**Impact:** Without PO sign-off and implementation, a lost/modified/non-returning device can still hold provisional authority that the product does not enforce. No production database or mobile code currently executes these rules.
 
-**Required action:** Specify reserved spend allocation per lease, maximum exposure, issuance/revocation, lease handover, orphaned-device recovery, late/out-of-order events, rejection/appeal, and user-visible reconciliation. Define whether offline grant and offline spend have separate rules. Keep production offline spending disabled until approved and tested.
+**Required action:** Review and approve/revise ADR-0007's offline quotas, settlement grace and UX. Then implement the private schema, transactional server path, Kotlin local journal/outbox, device/lease binding, support runbook and feature flag. Keep production offline spending disabled until all tests pass.
 
-**Closure criteria:** Product Owner-approved liability policy, transactional server design, property/invariant tests, and passing lost-device/replay/double-spend/reboot/late-sync tests.
+**Closure criteria:** explicit Product Owner decision; reviewed migrations/GRANT/RLS/functions; property and invariant tests; passing replay/concurrency/reboot/lost-device/late-sync/rejection tests; and physical-device validation. A documentation-only proposal does not close the production gate.
 
-### F-05 — Validity of reward-generating activity is not technically provable by device signatures alone
+### F-05 — Activity truth has an explicit bounded-trust policy; model and runtime validation remain open
 
 **Priority:** P1  
 **Area:** Trust model, AI, reward integrity  
-**Evidence/location:** Technical Feasibility §7, §10.2, §19.4–§19.6; ADR-0003 and ADR-0004.
+**Evidence/location:** Technical Feasibility §7, §10.2, §19.4–§19.6; ADR-0003/ADR-0007; docs/security/00-reward-offline-threat-model.md.
 
-**Finding:** The documents correctly state that Keystore signatures and device attestation do not prove that recitation happened, that the audio/log is honest, or that an event occurred before lease expiry. However, the full product rule for reward eligibility across AI-scored, manually read, and self-confirmed activities still needs a clear trust model.
+**Finding:** The branch now defines the trust boundary explicitly: server-authenticated identity and accepted server ledger are authoritative; device signatures, Keystore, Play Integrity, monotonic time and hash chains are supporting integrity/risk signals only; SELF_CONFIRMED is a separate user-attestation path; UNCERTAIN/RETRY/ERROR/unsupported model versions do not grant. Production AI-based grants remain disabled pending a separate approved model/policy benchmark.
 
-**Impact:** Users may perceive the reward system as unfair or easy to manipulate; AI false positives could become a financial or behavioral trust issue.
+**Impact:** Offline event claims cannot be proven to represent a real recitation. A modified device may still fabricate provisional activity claims; the lease quotas bound exposure but do not eliminate fraud or false positives.
 
-**Required action:** Define eligible activity types, which signals are advisory versus authoritative, manual/self-confirmed activity handling, confidence thresholds, duplicate-session rules, rate limits, appeal/correction, and the distinction between activity verification and ledger settlement. Do not describe any client-side mechanism as fraud-proof.
+**Required action:** Obtain PO acceptance of the activity trust policy and user disclosure; implement versioned eligibility rules, duplicate-session controls, rate/risk limits and review/appeal; benchmark and approve the actual production model before enabling AI grants. Do not describe any client-side mechanism as fraud-proof.
 
-**Closure criteria:** an approved activity-to-reward policy and testable threat assumptions, including how uncertain/unsupported AI results are treated.
+**Closure criteria:** PO-approved policy; implementation tests for all activity states and duplicate/replay handling; independent model benchmark and production version allowlist; support/appeal process. Design is specified, but runtime behavior is not yet verified.
 
 ### F-06 — Child/social classification and age rules need a feature-by-feature legal decision
 
@@ -352,12 +352,12 @@ The principal weaknesses are unresolved feasibility and policy gates, several co
 | PR #1 as canonical final baseline | Request changes |
 | M1 scaffold and CI foundation | Conditional GO |
 | Isolated blocker PoC | GO to test, not GO to production |
-| Offline reward spending | NO-GO for production pending reservation/settlement design |
+| Offline reward spending | Design specified on review branch; PO sign-off, backend/mobile implementation and Gate 4 tests still required; NO-GO for production |
 | Production AI scoring | NO-GO pending independent benchmark and content-domain review |
 | Child/social release | NO-GO pending legal classification, age/guardian controls, and operating moderation |
 | Production release | NO-GO |
 
-**Overall assessment:** Quran Wall is technically plausible as a staged product, but its core blocker promise remains a major feasibility risk. The correct next step is not to build every feature at once; it is to reconcile the baseline, prove the blocker, settle the offline reward trust model, and establish privacy/child-safety controls before production commitments.
+**Overall assessment:** Quran Wall is technically plausible as a staged product, but its core blocker promise remains a major feasibility risk. The Reward offline security and settlement model is now documented as a proposal, not implemented or PO-approved. The next steps are to review that proposal, prove the blocker, implement/test the server-authoritative ledger and bounded lease, and establish privacy/child-safety controls before production commitments.
 
 ## 6. Review limitations
 
