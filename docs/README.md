@@ -16,6 +16,13 @@
 
 - [Independent research revalidation — 15 December 2026](reviews/2026-12-15-independent-research-review.md) — source-based review across Android, Google Play, Flutter/Kotlin, Supabase/PostgreSQL, Quran AI, and Indonesian child-safety requirements.
 
+## Gate 0 — Android App Blocker
+
+- [Android blocker design and proof plan](gate0/00-android-blocker-design.md) — detection-only first sub-gate, safety boundaries, architecture and exit criteria.
+- [Manual device test plan](gate0/01-manual-device-test-plan.md) — physical-device test cases; all results remain Not run until observed.
+- [Google Play policy review checklist](gate0/02-google-play-policy-review-checklist.md) — preparation checklist, not a submission or approval.
+- [Standalone Kotlin PoC](../poc/android-blocker/README.md) — one-package foreground detection test, no blocking or overlay.
+
 ## Architecture Decision Records
 
 - [ADR-0001 — Flutter–Kotlin boundary](decisions/ADR-0001-flutter-kotlin-boundary.md)
