@@ -54,9 +54,9 @@ The principal weaknesses are unresolved feasibility and policy gates, several co
 
 **Impact:** Engineering may implement an obsolete shortlist, compare different models inconsistently, or rely on conflicting documentation.
 
-**Required action:** Replace the active shortlist, Gate 1 activity, and recommendation table with the current three-candidate bake-off. Label v2 as historical only. Ensure the same names and roles appear in README, technical baseline, review report, and ADR-0004.
+**Disposition in consistency update:** Resolved at documentation level. Product Vision v1.0's Tilawa v2 Lite initial-candidate priority is retained; Technical Feasibility v1.1 and ADR-0004 now add Tilawa v3 Lite and Golden Quran Tasmee Engine as candidates for comparison, while quran-asr-small remains an ASR comparator. Replacing the v2 priority requires explicit Product Owner approval. README and the research report have been aligned.
 
-**Closure criteria:** one authoritative AI shortlist and one consistent benchmark protocol across all active sections.
+**Remaining gate:** one consistent benchmark protocol and Product Owner decision if the original v2 priority is to be changed. No production model is selected.
 
 ### F-03 — Local data ownership between Flutter and Kotlin is not fully reconciled
 
@@ -70,7 +70,9 @@ The principal weaknesses are unresolved feasibility and policy gates, several co
 
 **Required action:** Define a local persistence ownership map. At minimum, make one native component the sole writer for blocker/reward authoritative state. Define how Flutter reads a projection and sends commands through Pigeon. Explicitly state whether reader cache/bookmarks use a separate store, and how migrations/backups interact. Run a Room/Drift compatibility spike before pinning the choice.
 
-**Closure criteria:** approved data ownership diagram, schema ownership, API contract, migration strategy, and tests proving there is no dual-writer path for reward state.
+**Disposition in consistency update:** Documentation-level ownership is now explicit in Technical Feasibility §4.1–§4.2, §10.2, §14, §19.2 and ADR-0001: Kotlin is the sole local writer for native blocker/reward state; a separate Flutter reader store is permitted only for reader-domain data. Room 3.0 remains a candidate pending compatibility spike.
+
+**Remaining gate:** implementation tests, migration/recovery strategy, and proof that no dual-writer path exists.
 
 ### F-04 — Offline reward spending lacks a completed reservation and liability model
 
