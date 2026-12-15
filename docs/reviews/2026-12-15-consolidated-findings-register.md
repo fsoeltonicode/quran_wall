@@ -80,7 +80,7 @@ The principal weaknesses remain unresolved feasibility and policy gates and the 
 **Area:** Reward economy, backend transactions, fraud controls  
 **Evidence/location:** Technical Feasibility §10.2, §13 Gate 4, §19.4; ADR-0003/ADR-0007; docs/security/.
 
-**Finding:** The earlier gap is addressed at design level on this branch. ADR-0007 and the transaction contract specify independent gross 7,200-second offline grant/spend budgets per lease, a maximum 24-hour device-bound lease, one active/unresolved lease per account, a wallet-write lock, a 72-hour settlement grace, ordered idempotent event settlement, unbacked-spend treatment, reboot fail-open, and lost-device/orphan closure. These are proposed technical controls; the Product Owner has not yet signed off the quotas, recovery window, or user-visible pending/rejection flow.
+**Finding:** The earlier gap is addressed at design level on this branch. ADR-0007 and the transaction contract specify a 7,200-second gross offline grant budget and a spend budget of lease-start confirmed balance + 7,200 seconds (maximum 14,400 seconds, limiting unbacked exposure to 7,200 seconds), a maximum 24-hour device-bound lease, one active/unresolved lease per account, a wallet-write lock, a 72-hour settlement grace, ordered idempotent event settlement, unbacked-spend treatment, reboot fail-open, and lost-device/orphan closure. These are proposed technical controls; the Product Owner has not yet signed off the quotas, recovery window, or user-visible pending/rejection flow.
 
 **Impact:** Without PO sign-off and implementation, a lost/modified/non-returning device can still hold provisional authority that the product does not enforce. No production database or mobile code currently executes these rules.
 
