@@ -90,7 +90,7 @@ The following are release invariants, not best-effort UI behavior:
 3. Offline cumulative grants and cumulative spends each stay within the lease's server-issued budgets; the MVP hard cap for each is 7200 seconds per 24-hour lease window.
 4. A spend is accepted only when the server-replayed ledger has enough balance at that point in the ordered event stream.
 5. No transaction is applied twice. Same idempotency key + same canonical payload is a no-op returning the original result; same key + different payload is a conflict.
-6. One account cannot hold two active or unresolved reward offline leases.
+6. One account cannot hold two active or unresolved reward offline leases; all wallet writes check the persistent active_lease_id guard in a short transaction (no row lock stays open during offline time).
 7. Pending local rows never count as server-confirmed balance.
 8. No server balance is calculated from a client-supplied `balance`, `balance_after`, `wallet_revision`, or local clock.
 9. Premium entitlement and Reward balance are separate authorities and separate ledgers.
