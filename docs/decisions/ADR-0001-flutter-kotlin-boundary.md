@@ -14,7 +14,8 @@ Quran Wall uses Flutter UI and Kotlin Android capabilities. The blocker and rewa
 - Flutter owns presentation and sends explicit user commands; it does not own the native timer or authoritative blocker state.
 - Expose a small versioned API such as getCapabilities, getStatus, setBlockerEnabled, disableForEmergency, and getSupportedTargets.
 - Persist state transitions before emitting UI notifications.
-- Select one writable local database for reward/blocker state. Evaluate Room 3.0 and its Kotlin/KSP/coroutine requirements before pinning dependencies.
+- Select one writable local database for the native blocker/reward domain. Kotlin is its sole writer for blocker status, foreground sessions/timer, offline lease, provisional reward state, pending reward journal, and reward outbox. Evaluate Room 3.0 and its Kotlin/KSP/coroutine/minSdk requirements before pinning dependencies.
+- A separate Flutter/Dart-owned store may be used for reader-only cache, bookmarks, reading position, progress, and UI preferences. It must not contain a second writable copy of wallet, blocker, timer, lease, or reward outbox data.
 - Use WorkManager only for persistent deferred sync/retry, not second-level blocker timing.
 - Pigeon FFI/JNI preview is out of scope for this baseline.
 
@@ -32,6 +33,7 @@ Option 2 gives a small typed boundary while keeping reader and product UI cross-
 - Kotlin modules require local JVM/instrumentation tests and explicit lifecycle testing.
 - Flutter and Kotlin APIs must be versioned together.
 - There must be no duplicate writable reward wallet across native and Flutter stores.
+- Reader-store synchronization remains separate from native reward/blocker journal and follows reader-domain conflict rules.
 
 ## Validation / acceptance criteria
 
