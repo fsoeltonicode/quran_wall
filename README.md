@@ -17,7 +17,8 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 - [x] ADR-0001 through ADR-0006 and Consolidated Findings Register merged to main.
 - [x] Standalone Kotlin Gate 0 detection-only PoC added.
 - [x] GitHub Actions workflow added for PoC unit tests and debug APK build.
-- [ ] PoC CI/build result inspected.
+- [x] PoC unit-test task and debug APK build completed in GitHub Actions.
+- [x] Debug APK artifact uploaded.
 - [ ] PoC installed and tested on physical Android/OEM devices.
 - [ ] AccessibilityService policy/privacy assessment and Gate 0 decision completed.
 - [ ] Flutter product application scaffold and its separate CI pipeline created.
@@ -42,7 +43,7 @@ Start with [the documentation index](docs/README.md), [the independent research 
 
 The [standalone PoC](poc/android-blocker/README.md) and [Gate 0 design](docs/gate0/00-android-blocker-design.md) are in progress. This is a detection-only test for one package; it does not block, close, overlay, or interfere with another app. Physical-device tests and policy assessment are still pending. See the [manual test plan](docs/gate0/01-manual-device-test-plan.md) and [Google Play preparation checklist](docs/gate0/02-google-play-policy-review-checklist.md).
 
-The [Gate 0 GitHub Actions workflow](.github/workflows/android-blocker-poc.yml) is separate from the future Flutter application build pipeline.
+The [Gate 0 GitHub Actions workflow](.github/workflows/android-blocker-poc.yml) is separate from the future Flutter application build pipeline. The latest successful [debug APK build](https://github.com/fsoeltonicode/quran_wall/actions/runs/49533185372) includes passing unit-test and assemble tasks; physical-device validation is still pending.
 
 ## Product direction at a glance
 
