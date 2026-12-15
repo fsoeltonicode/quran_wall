@@ -43,7 +43,7 @@ Start with [the documentation index](docs/README.md), [the independent research 
 - **Business model:** 3-day eligible trial, then Premium; initial Indonesia reference prices are Rp59.000/month and Rp499.000/year.
 - **Family experience:** designed from age 3 with age-appropriate feature restrictions and guardian involvement; this is not approval to expose every feature to every age group.
 - **Quran Reward:** shared 120-minute balance, maximum 30-minute grant per activity, no expiry; offline grant/use is supported through a local pending ledger and server reconciliation, subject to the 24-hour entitlement lease and one active offline device per account in the MVP.
-- **AI:** on-device/offline candidates remain PoC-only; the current comparison is in Technical Feasibility v1.1 (Tilawa v3 Lite, Golden Quran Tasmee Engine, quran-asr-small).
+- **AI:** on-device/offline remains PoC-only. Product Vision v1.0 keeps Tilawa v2 Lite as the initial PoC candidate and quran-asr-small as comparator; Technical Feasibility v1.1 adds Tilawa v3 Lite and Golden Quran Tasmee Engine to the evaluation pool. No production model is selected, and replacing the v2 priority requires Product Owner approval.
 - **Safety:** fail-open and Emergency Access remain core principles. AccessibilityService is not considered production-approved until the relevant proof-of-concept and policy gates pass.
 
 The detailed requirements, exceptions, and release gates are defined in the two baseline documents; this summary does not override them.
