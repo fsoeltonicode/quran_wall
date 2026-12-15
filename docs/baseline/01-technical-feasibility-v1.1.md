@@ -794,10 +794,10 @@ Hal berikut masih memerlukan keputusan Product Owner atau bukti tambahan. Parame
 10. Koreksi wallet setelah server menolak event offline, operational alert, dan fraud thresholds.
 11. Hasil compatibility spike dan pemilihan final native state store (Room 3.0 atau alternatif yang memenuhi minSdk/toolchain) serta reader store Flutter yang terpisah; ownership per domain tidak boleh berubah tanpa ADR/update baseline.
 12. Retention matrix per kategori termasuk bukti consent anak, audit, backup, vendor, dan legal holds.
-12. Negara ekspansi global pertama setelah Indonesia; harga, konten, privacy, age, support, and localization readiness per country.
-13. Perangkat Android minimum setelah pengujian blocker + AI + reader + audio + billing; kompatibilitas OEM.
-14. Platform setelah Android, termasuk kelayakan iOS dan model billing/login yang sesuai.
-15. SLO/incident ownership untuk Social moderation, billing support, child safety incident, and security response.
+13. Negara ekspansi global pertama setelah Indonesia; harga, konten, privacy, age, support, and localization readiness per country.
+14. Perangkat Android minimum setelah pengujian blocker + AI + reader + audio + billing; kompatibilitas OEM.
+15. Platform setelah Android, termasuk kelayakan iOS dan model billing/login yang sesuai.
+16. SLO/incident ownership untuk Social moderation, billing support, child safety incident, and security response.
 ## 16. Rekomendasi urutan kerja berikutnya
 
 Urutan kerja setelah dokumen ini:
