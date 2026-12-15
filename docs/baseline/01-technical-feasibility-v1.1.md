@@ -9,13 +9,13 @@
 **Sifat dokumen:** Analisis kelayakan, rekomendasi teknis, risiko, dan rencana pembuktian
 
 > **Penting — cara membaca keputusan**  
-> Dokumen ini menurunkan Product Vision v1.1 menjadi kelayakan teknis, kontrak domain, risiko, dan bukti implementasi. Status **Baseline** berarti keputusan produk yang tidak diubah oleh revisi ini; **Rekomendasi** berarti pendekatan yang disarankan; **Perlu PoC** berarti harus dibuktikan; dan **Gerbang kebijakan** berarti wajib ditinjau terhadap ketentuan platform/regulasi. Revisi v1.1 mengintegrasikan revalidasi sumber primer per 15 Desember 2026. Bagian yang dipertahankan dari v1.0 tetap menjadi riwayat; apabila ada pertentangan teknis, ketentuan dalam §19 dan ADR terkait yang berlaku. Revisi ini tidak mengubah product scope, pricing, atau reward limits.
+> Dokumen ini menurunkan Product Vision v1.1 menjadi kelayakan teknis, kontrak domain, risiko, dan bukti implementasi. Status **Baseline** berarti keputusan produk yang tidak diubah oleh revisi ini; **Rekomendasi** berarti pendekatan yang disarankan; **Perlu PoC** berarti harus dibuktikan; dan **Gerbang kebijakan** berarti wajib ditinjau terhadap ketentuan platform/regulasi. Revisi v1.1 mengintegrasikan revalidasi sumber primer per 15 Desember 2026. Keputusan Product Vision v1.0 yang masih berlaku telah dibawa ke v1.1; v1.0 tetap menjadi riwayat. Jika ada pertentangan teknis, ketentuan v1.1 dan ADR terkait yang berlaku. Revisi ini tidak mengubah product scope, pricing, atau reward limits.
 
 ---
 
 ## 1. Tujuan dokumen
 
-Dokumen ini menilai apakah ruang lingkup Quran App Blocker pada Product Vision v1.0 dapat diwujudkan dengan teknologi yang tersedia, batasan sistem operasi Android, layanan backend, sumber konten, model AI, serta ketentuan distribusi aplikasi.
+Dokumen ini menilai apakah ruang lingkup Quran App Blocker pada Product Vision v1.1 dapat diwujudkan dengan teknologi yang tersedia, batasan sistem operasi Android, layanan backend, sumber konten, model AI, serta ketentuan distribusi aplikasi.
 
 Kajian ini menjawab pertanyaan berikut:
 
@@ -31,7 +31,7 @@ Dokumen ini bukan desain sistem final, bukan spesifikasi implementasi rinci, dan
 
 ### 2.1 Acuan utama
 
-Seluruh analisis harus konsisten dengan `00 — Product Vision v1.0`, terutama:
+Seluruh analisis harus konsisten dengan `00 — Product Vision v1.1`, terutama:
 
 - Android sebagai platform rilis pertama.
 - Flutter untuk UI dan alur aplikasi; Kotlin untuk kemampuan native Android.
@@ -47,7 +47,7 @@ Seluruh analisis harus konsisten dengan `00 — Product Vision v1.0`, terutama:
 
 ### 2.2 Batas kajian
 
-Kajian berfokus pada Android dan backend yang diperlukan untuk mendukung peluncuran pertama di Indonesia. Product Vision v1.0 menetapkan strategi **Indonesia-first**: Indonesia menjadi pasar peluncuran awal, sedangkan negara lain diaktifkan bertahap setelah country readiness gate masing-masing terpenuhi. Arsitektur tetap disiapkan untuk multi-country sejak awal, termasuk konfigurasi bahasa, mata uang, harga regional, zona waktu, lisensi konten, privasi, dukungan pengguna, dan ketentuan platform. Kajian teknis ini tidak menyatakan bahwa kesiapan multi-country berarti semua negara siap diluncurkan bersamaan. iOS, desktop, dan platform lain tidak dinyatakan layak hanya karena Flutter mendukung multi-platform. Fitur sosial, pembayaran, Gift Premium, reader, dan AI tetap dinilai karena semuanya termasuk ruang lingkup baseline produk.
+Kajian berfokus pada Android dan backend yang diperlukan untuk mendukung peluncuran pertama di Indonesia. Product Vision v1.1 menetapkan strategi **Indonesia-first**: Indonesia menjadi pasar peluncuran awal, sedangkan negara lain diaktifkan bertahap setelah country readiness gate masing-masing terpenuhi. Arsitektur tetap disiapkan untuk multi-country sejak awal, termasuk konfigurasi bahasa, mata uang, harga regional, zona waktu, lisensi konten, privasi, dukungan pengguna, dan ketentuan platform. Kajian teknis ini tidak menyatakan bahwa kesiapan multi-country berarti semua negara siap diluncurkan bersamaan. iOS, desktop, dan platform lain tidak dinyatakan layak hanya karena Flutter mendukung multi-platform. Fitur sosial, pembayaran, Gift Premium, reader, dan AI tetap dinilai karena semuanya termasuk ruang lingkup baseline produk.
 
 ### 2.3 Asumsi yang tidak boleh dianggap sebagai fakta
 
@@ -62,7 +62,7 @@ Kajian berfokus pada Android dan backend yang diperlukan untuk mendukung peluncu
 
 ### 2.4 Aturan konsistensi dan prioritas keputusan
 
-1. Product Vision v1.0 adalah sumber keputusan produk. Dokumen ini hanya menurunkan keputusan tersebut menjadi kelayakan, pilihan implementasi, risiko, dan bukti yang diperlukan.
+1. Product Vision v1.1 adalah sumber keputusan produk. Dokumen ini hanya menurunkan keputusan tersebut menjadi kelayakan, pilihan implementasi, risiko, dan bukti yang diperlukan.
 2. Status **Baseline** tidak boleh diubah oleh rekomendasi teknis tanpa persetujuan Product Owner.
 3. **Rekomendasi** dan **Perlu PoC** bukan fitur/kontrak produksi sampai disetujui atau dibuktikan.
 4. **Gerbang kebijakan** harus lulus sebelum fitur terkait dirilis. Bila persyaratan toko aplikasi bertentangan dengan preferensi UX, fitur harus disederhanakan, dibatasi, atau ditahan; kebijakan tidak boleh diakali.
@@ -171,7 +171,7 @@ Minimum SDK dan target API adalah dua hal berbeda. Min SDK menentukan Android te
 
 ### 5.2 Katalog aplikasi target dan package visibility
 
-**Baseline Product Vision v1.0:** katalog blocker MVP hanya menargetkan tiga kategori berikut:
+**Baseline Product Vision v1.1:** katalog blocker MVP hanya menargetkan tiga kategori berikut:
 
 - **Game**
 - **Media Sosial**
@@ -277,7 +277,7 @@ Blocker hanya dapat naik dari PoC ke implementasi MVP jika seluruh poin berikut 
 
 ### 6.1 Kebutuhan produk
 
-AI pada baseline Product Vision v1.0 hanya membantu memeriksa kecocokan ayat/urutan dan kesalahan hafalan dasar dalam kemampuan model yang telah divalidasi. AI bukan penilai menyeluruh tajwid, makhraj, kualitas suara, atau otoritas agama.
+AI pada baseline Product Vision v1.1 hanya membantu memeriksa kecocokan ayat/urutan dan kesalahan hafalan dasar dalam kemampuan model yang telah divalidasi. AI bukan penilai menyeluruh tajwid, makhraj, kualitas suara, atau otoritas agama.
 
 Jalur manual/senyap tetap tersedia dengan status `SELF_CONFIRMED`. AI `UNCERTAIN` harus memberi kesempatan untuk mencoba lagi atau menggunakan jalur manual bila diaktifkan.
 
@@ -386,7 +386,7 @@ Audio besar harus diunduh berdasarkan pilihan pengguna, dengan batas kapasitas l
 
 ### 8.1 Google Play Billing dan katalog harga
 
-Baseline memakai Google Play Billing langsung. Harga awal Product Vision v1.0 untuk Indonesia adalah Monthly Rp59.000 dan Yearly Rp499.000. Referensi harga untuk ekspansi global adalah USD 3,99 per bulan dan USD 34,99 per tahun. Harga final per negara harus dibuat sebagai regional price di Play Console dan dibaca dari `ProductDetails`/offer; angka tersebut tidak boleh di-hardcode ke client.
+Baseline memakai Google Play Billing langsung. Harga awal Product Vision v1.1 untuk Indonesia adalah Monthly Rp59.000 dan Yearly Rp499.000. Referensi harga untuk ekspansi global adalah USD 3,99 per bulan dan USD 34,99 per tahun. Harga final per negara harus dibuat sebagai regional price di Play Console dan dibaca dari `ProductDetails`/offer; angka tersebut tidak boleh di-hardcode ke client.
 
 Harga Yearly Rp499.000 memberikan diskon efektif sekitar 29,5% terhadap 12 pembayaran Monthly Rp59.000. Ini keputusan positioning awal yang harus diukur kembali terhadap conversion, churn, renewal, fees, tax, and net proceeds.
 
@@ -420,7 +420,7 @@ Backend harus memetakan minimal: trial/active, grace period, canceled-but-active
 - Baseline bisnis tidak menawarkan refund sukarela hanya karena perubahan pikiran. Refund/revoke yang dilakukan Play, chargeback, transaksi ganda, kegagalan pemenuhan, dan kewajiban hukum harus ditangani.
 - Refund/revoke harus memperbarui entitlement dan ledger secara idempotent. Uji status gift sebelum/ sesudah redemption dan saat grant aktif.
 - Aplikasi harus menyediakan jalur pengelolaan/pembatalan subscription yang mudah ditemukan.
-- Cache entitlement offline maksimal 24 jam sesuai Product Vision v1.0. Setelah 24 jam tanpa verifikasi ulang, blocker fail-open.
+- Cache entitlement offline maksimal 24 jam sesuai Product Vision v1.1. Setelah 24 jam tanpa verifikasi ulang, blocker fail-open.
 
 Google Play menyatakan pembatalan normal bukan refund dan akses umumnya berlangsung sampai akhir periode berbayar; pengecualian hukum per negara perlu dihormati. [R28]
 
@@ -495,7 +495,7 @@ RLS harus dibuat berdasarkan ownership dan relasi data, bukan berdasarkan filter
 
 ### 10.2 Sinkronisasi offline-first dan Quran Reward ledger
 
-Product Vision v1.0 memutuskan reward offline boleh diberikan dan dipakai selama entitlement Premium offline masih valid. Untuk Android, **Kotlin-owned native state store** menjadi satu-satunya writer lokal untuk blocker/reward state, offline lease, provisional reward state, append-only reward journal, dan transactional reward outbox. **Room 3.0 adalah kandidat implementasi**, bukan keputusan final sampai compatibility spike terhadap minSdk, KSP, coroutines, migration, backup/recovery, dan test tooling lulus.
+Product Vision v1.1 memutuskan reward offline boleh diberikan dan dipakai selama entitlement Premium offline masih valid. Untuk Android, **Kotlin-owned native state store** menjadi satu-satunya writer lokal untuk blocker/reward state, offline lease, provisional reward state, append-only reward journal, dan transactional reward outbox. **Room 3.0 adalah kandidat implementasi**, bukan keputusan final sampai compatibility spike terhadap minSdk, KSP, coroutines, migration, backup/recovery, dan test tooling lulus.
 
 Flutter tidak boleh memiliki wallet/timer/lease table kedua atau menulis native reward state. Flutter mengirim command dan membaca status/projection melalui Pigeon. Store Flutter/Dart terpisah boleh digunakan untuk domain reader (cache, bookmark, posisi baca, preferensi), tetapi tidak untuk reward/blocker state. Server tetap menjadi otoritas accepted reward ledger dan purchase entitlement.
 
@@ -532,7 +532,7 @@ Flutter tidak boleh memiliki wallet/timer/lease table kedua atau menulis native 
 Jangan memakai satu strategi konflik global untuk semua domain. Local DB, outbox, retry, idempotency, dan conflict rules harus dirancang dan diuji per domain. [R23]
 ### 10.6 Age assurance, child account, dan parental controls
 
-Product Vision v1.0 menetapkan desain Mode Keluarga mulai usia 3 tahun, tetapi bukan akses penuh ke semua fitur. Implementasi memerlukan:
+Product Vision v1.1 menetapkan desain Mode Keluarga mulai usia 3 tahun, tetapi bukan akses penuh ke semua fitur. Implementasi memerlukan:
 
 - age band (`3-5`, `6-9`, `10-12`, `13-15`, `16-17`, `18+`) dan regional rule set;
 - guardian link, recorded consent with timestamp/version/purpose, revocation handling, and audit;
@@ -549,7 +549,7 @@ A single application listing that includes adult social features and child-targe
 
 ### 10.3 Retensi dan privasi data
 
-Retensi 12 bulan pada Product Vision v1.0 adalah target dan **bukan retensi blanket**. Cakupan per kategori, trigger, dasar hukum, dan pengecualian belum diputuskan. Sebelum SRS, buat data inventory dan retention matrix yang membedakan:
+Retensi 12 bulan pada Product Vision v1.1 adalah target dan **bukan retensi blanket**. Cakupan per kategori, trigger, dasar hukum, dan pengecualian belum diputuskan. Sebelum SRS, buat data inventory dan retention matrix yang membedakan:
 
 - operational logs;
 - akun/profil;
@@ -670,23 +670,26 @@ A country is not enabled until all mandatory legal, platform, billing, content, 
 
 ### Gate 0 — Android blocker and policy feasibility
 
-**Tujuan:** membuktikan apakah blocker berbasis Android dapat berjalan pada target terbatas dengan pengalaman aman dan jalur kebijakan yang layak.
+**Tujuan:** membuktikan kelayakan foreground detection pada Android melalui jalur yang sempit dan transparan, lalu menilai secara terpisah apakah intervensi/blocking memiliki jalur teknis, UX, dan kebijakan yang dapat diterima.
 
-**Lingkup PoC:**
+**Tahap A — detection-only PoC (implementasi awal):**
+- Kotlin-only standalone prototype di `poc/android-blocker/`; bukan bagian dari Flutter product scaffold.
+- Satu test package eksplisit (`com.android.chrome`) yang dideklarasikan di manifest dan AccessibilityService `packageNames`; bukan katalog produksi.
+- Hanya event `TYPE_WINDOW_STATE_CHANGED`; kode hanya membaca `eventType` dan `packageName`.
+- `canRetrieveWindowContent=false`; tidak mengambil text, node hierarchy, screenshot, notification, audio, keyboard, atau data konten.
+- Disclosure dan affirmative consent ditampilkan di app; pengguna sendiri menekan tombol untuk membuka Android Accessibility Settings dan mengaktifkan layanan.
+- Hanya counter dan monotonic timestamp lokal; tidak ada backend, telemetry, overlay, background Activity launch, gesture, click, atau app blocking.
+- Unit test menguji exact package/event filter. Physical-device, OEM, lifecycle, dan policy review belum dianggap lulus sampai hasil aktual dicatat.
 
-- Kotlin-only prototype;
-- katalog kecil aplikasi target yang disepakati;
-- package visibility minimal;
-- AccessibilityService candidate dengan disclosure dan consent;
-- deteksi target dan intervensi UI yang tidak melanggar kontrol OS;
-- state machine `BLOCKING/OFF/DEGRADED/UNSUPPORTED`;
-- fail-open dan Emergency Access;
-- tes service restart, permission revoke, reboot, OEM power management;
-- dokumentasi policy review dan risiko Google Play.
+**Tahap B — intervention feasibility (belum diimplementasikan):**
+- Baru dirancang setelah Tahap A membuktikan deteksi konsisten.
+- Pilihan UI, misalnya service-owned accessibility overlay atau alur reminder, harus dibandingkan dengan pembatasan background activity launch, user-dismissible controls, Home/Back/Settings, Emergency Access, dan fail-open.
+- Tidak boleh menganggap keberhasilan event detection otomatis mengizinkan overlay atau pemblokiran.
+- Jika jalur intervensi tidak dapat dibuktikan secara teknis/kebijakan, gunakan reminder/commitment fallback.
 
-**Output:** demo pada perangkat nyata, log hasil uji, daftar package yang teruji, matriks perangkat, temuan policy review, keputusan `GO / CONDITIONAL GO / NO-GO`.
+**Output Gate 0:** CI/unit-test report, debug APK, manual physical-device matrix, evidence disclosure/consent, service revoke/disable behavior, policy assessment, daftar batasan, dan keputusan Product Owner `GO / CONDITIONAL GO / NO-GO`.
 
-**Gate:** jika policy pathway tidak dapat dibuktikan atau emergency/fail-open tidak lulus, hentikan desain blocker saat ini dan kembalikan keputusan pendekatan ke Product Owner. Tidak boleh menyiasati gate dengan `QUERY_ALL_PACKAGES`, klaim `isAccessibilityTool=true`, atau mekanisme tersembunyi.
+**Gate:** jika policy pathway tidak dapat dipertanggungjawabkan, deteksi tidak stabil, atau intervensi mengganggu kontrol dasar Android, jangan lanjutkan AccessibilityService blocker ke produksi. Tidak boleh menyiasati gate dengan `QUERY_ALL_PACKAGES`, klaim `isAccessibilityTool=true`, stealth, gestures, atau mekanisme tersembunyi.
 
 ### Gate 1 — AI feasibility
 
@@ -754,7 +757,7 @@ Tilawa v2 Lite dari Product Vision v1.0 tidak lagi menjadi kandidat aktif setela
 | Flutter/native contract | Typed bridge (Pigeon atau platform channel terkontrol) | Rekomendasi |
 | Android min SDK | API 24 sementara | Perlu finalisasi pada dependency/device test |
 | Android target API | API 36+ untuk Google Play submission saat dokumen dibuat | Ketentuan distribusi; cek ulang sebelum release |
-| App catalog | MVP Game, Media Sosial, Hiburan; curated package catalog; package baru perlu manifest + release; no QUERY_ALL_PACKAGES | Baseline Product Vision v1.0 |
+| App catalog | MVP Game, Media Sosial, Hiburan; curated package catalog; package baru perlu manifest + release; no QUERY_ALL_PACKAGES | Baseline Product Vision v1.1 |
 | Blocker detection | AccessibilityService candidate only after policy review; UsageStats for support/diagnostics | PoC kritis |
 | AI candidate pool | Tilawa v3 Lite (primary PoC), Golden Quran Tasmee Engine (Android-native comparator), Abdou quran-asr-small (ASR/transcription baseline only) | Product Owner decision recorded in Product Vision v1.1; no production model selected |
 | AI runtime | Runtime/ABI ditentukan melalui compatibility and device benchmark per candidate; model anak memerlukan evaluasi dan consent terpisah | Perlu benchmark |
@@ -768,19 +771,19 @@ Tilawa v2 Lite dari Product Vision v1.0 tidak lagi menjadi kandidat aktif setela
 | Harga global | USD 3.99/month; USD 34.99/year planning reference; local prices per country | Planning reference, not hardcoded |
 | Billing lifecycle | Server verification, RTDN re-query, cancellation, refund/revoke handling, 24h offline entitlement | Baseline + mandatory tests |
 | Gift | One-time prepaid grant, server ledger + hashed code; FIFO; SKU/eligibility/renewal rules still open | Rekomendasi; Play/legal/product gate |
-| Reward wallet | Shared wallet, 120-minute cap, 30-minute max grant/session, no expiry | Baseline Product Vision v1.0 |
+| Reward wallet | Shared wallet, 120-minute cap, 30-minute max grant/session, no expiry | Baseline Product Vision v1.1 |
 | Offline reward | Local append-only ledger, `PENDING_SYNC`, server-signed/device-bound lease max 24h, one offline device/account, idempotency/replay protection | Baseline + PoC/QA gate |
 | Social | Server-side state machine, Terms, report/task/user, block 1:1, moderation | Baseline + UGC/risk gate |
 | Child profiles | Age band, guardian link/consent, server feature gates, guardian purchase ownership | Baseline design + legal/privacy gate |
 | Child social | Disabled under 16 in initial design; 16–17 conditional on risk classification and guardian consent | Compliance gate |
 | Audio | Licensed sources only; user-owned imports local-only | Baseline |
 | Account deletion | In-app + public web resource; vendor/processor deletion; lawful retention exceptions | Mandatory policy/compliance gate |
-| Launch | Indonesia first; global expansion by country readiness | Baseline Product Vision v1.0 |
+| Launch | Indonesia first; global expansion by country readiness | Baseline Product Vision v1.1 |
 | Retention | 12-month target not blanket; retention matrix per category | Baseline |
 
 ## 15. Hal yang belum dapat diputuskan melalui kajian ini
 
-Hal berikut masih memerlukan keputusan Product Owner atau bukti tambahan. Parameter harga awal, batas saldo, expiry reward, offline grant, dan urutan negara sudah diputuskan pada Product Vision v1.0; item di bawah berfokus pada validasi serta detail implementasi:
+Hal berikut masih memerlukan keputusan Product Owner atau bukti tambahan. Parameter harga awal, batas saldo, expiry reward, offline grant, dan urutan negara sudah diputuskan pada Product Vision v1.1; item di bawah berfokus pada validasi serta detail implementasi:
 
 1. Apakah AccessibilityService dapat diterima untuk use case blocker ini oleh Google Play berdasarkan implementasi final.
 2. Metode enforcement yang stabil dan tidak mengganggu kontrol dasar Android.
@@ -802,23 +805,24 @@ Hal berikut masih memerlukan keputusan Product Owner atau bukti tambahan. Parame
 
 Urutan kerja setelah dokumen ini:
 
-1. **Selesaikan Gate 0 terlebih dahulu.** Jangan membuat blocker penuh sebelum policy review dan PoC Android lulus.
+1. **Selesaikan validasi detection-only Gate 0.** Jalankan CI, unit tests, dan manual physical-device matrix. PoC saat ini tidak melakukan intervensi atau blocking.
 2. Jalankan Gate 1 AI secara paralel dengan persiapan test corpus, karena AI tidak perlu menunggu UI lengkap.
 3. Mulai Gate 2 content registry dan rights review sedini mungkin agar risiko lisensi tidak muncul di akhir.
 4. Setelah model arsitektur backend disepakati, susun PRD/SRS untuk domain Billing, Social, Reward, dan Sync.
-5. Kunci keputusan perangkat minimum, daftar aplikasi target, model AI, dan lisensi sebelum release scope dibekukan.
+5. Rancang intervensi sebagai sub-gate terpisah hanya setelah deteksi lulus; jangan menambahkan overlay/background Activity tanpa design, policy, dan fail-open review.
+6. Kunci keputusan perangkat minimum, daftar aplikasi target, model AI, dan lisensi sebelum release scope dibekukan.
 
 ## 17. Matriks keterlacakan Product Vision ↔ Technical Feasibility
 
 Matriks ini menjadi kontrol konsistensi bagi penyusunan PRD/SRS. **Selaras** berarti keputusan diturunkan tanpa perubahan; **Diperjelas** berarti detail implementasi ditambahkan; **Gate/terbuka** berarti belum boleh dianggap siap rilis.
 
-| Product Vision v1.0 | Persyaratan/keputusan utama | Lokasi dokumen 01 | Status |
+| Product Vision v1.1 | Persyaratan/keputusan utama | Lokasi dokumen 01 | Status |
 |---|---|---|---|
 | §1, §5 | Premium entitlement terpisah dari Quran Reward | §4, §8 | Selaras |
 | §4 | Mode Keluarga 3+; feature gating per age band; guardian controls | §4, §10.6, Gate 6 | Baseline desain; legal/privacy gate |
 | §6.1, §6.5 | Blocker MVP hanya Game, Media Sosial, Hiburan | §5.2, §14 | Selaras; scope terkunci |
 | §6.1 | No QUERY_ALL_PACKAGES; targeted visibility | §5.2 | Selaras; package baru butuh manifest/release |
-| §6.2–§6.4, §16 | AccessibilityService candidate PoC; fail-open; Emergency Access | §5.3–§5.7, Gate 0 | Gate kebijakan/PoC |
+| §6.2–§6.4, §16 | AccessibilityService candidate PoC; fail-open; Emergency Access | §5.3–§5.7, Gate 0 | Detection-only PoC implemented; device/policy gates pending |
 | §7 | AI on-device/offline; model kandidat belum produksi; SELF_CONFIRMED dibedakan | §6 | Selaras; Gate 1 |
 | §8 | Shared reward wallet; cap 120m; max grant 30m; no expiry | §10.2, Gate 4 | Baseline; implementation tests |
 | §8 | Offline grant/use, pending ledger, 24h lease, single offline device/account | §10.2, Gate 4, §12 | Baseline + PoC/QA gate |
