@@ -2,14 +2,14 @@
 
 **As of:** 15 December 2026  
 **Current milestone:** M0 — Baseline, research revalidation, and working agreement  
-**Overall state:** Technical research revalidated; documentation v1.1 and ADR proposals prepared for Product Owner review. Application scaffold not yet started.
+**Overall state:** Product Vision v1.1 and Technical Feasibility v1.1 are aligned; Product Owner has approved Tilawa v3 Lite as the primary AI PoC candidate. PR #1 is being finalized for merge. Application scaffold not yet started.
 
 ## Completed
 
-- Product Vision v1.0 established as the product baseline.
+- Product Vision v1.0 retained as historical baseline; Product Vision v1.1 established as the current canonical product baseline, with the approved Tilawa v3 Lite PoC priority.
 - Technical Feasibility v1.0 retained as historical baseline.
 - Independent research revalidation completed against primary Android, Google Play, Flutter, Supabase, JDIH Komdigi, model-card, repository, and license sources.
-- Technical Feasibility v1.1 prepared with updated blocker policy gates, Flutter–Kotlin boundary, offline reward settlement, Supabase security, AI shortlist, and child/social release gates.
+- Technical Feasibility v1.1 aligned with Product Vision v1.1, including the accepted AI PoC priority and explicit Kotlin single-writer native state ownership.
 - ADR proposals prepared for architecture boundary, AccessibilityService PoC, offline ledger, AI selection, child/social compliance, and Supabase security.
 - Repository status confirmed: documentation-only baseline; no app/backend implementation was present at review time.
 
@@ -25,14 +25,13 @@
 - Automated CI/CD and APK artifact publishing.
 - Child age assurance / guardian workflow and operational Social moderation.
 
-## Next milestone: M1 — Application scaffold and CI foundation
+## Next milestone: Gate 0 — Android App Blocker design and proof of concept
 
-1. Review/approve or revise the proposed ADRs and Technical Feasibility v1.1.
-2. Create the Flutter project and Android application structure.
-3. Add a minimal app shell and environment configuration example.
-4. Add a typed Pigeon API boundary and Kotlin module skeleton; do not activate blocker service in production.
-5. Add .gitignore, dependency checks, formatter, analyzer, and starter tests.
-6. Add GitHub Actions for PR validation and debug APK build.
-7. Confirm that the APK artifact can be downloaded and installed on a test device.
+1. Design the minimum viable blocker state machine, permissions/disclosures, target-app allowlist, emergency/fail-open behavior, and supported device matrix.
+2. Build a Kotlin-only isolated PoC for the narrow foreground-detection/intervention candidate; do not build the full Flutter product around an unproven assumption.
+3. Test on physical Android devices across OS/OEM variants, lifecycle events, permission revocation, reboot, and battery restrictions.
+4. Prepare the AccessibilityService policy declaration, prominent disclosure, consent flow, and Play Console review evidence.
+5. Record Gate 0 results and obtain a Product Owner GO / CONDITIONAL GO / NO-GO decision.
+6. If Gate 0 passes, proceed to M1 Flutter/Kotlin scaffold and CI foundation; if not, evaluate the lower-risk fallback product flow.
 
 No production blocker, offline wallet spending, subscription, AI scoring, social, or child-account feature should be presented as complete until its defined proof/policy gates pass.
