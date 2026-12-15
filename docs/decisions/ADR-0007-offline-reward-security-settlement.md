@@ -1,8 +1,8 @@
 # ADR-0007: Bounded offline Reward authority and atomic settlement
 
 **Date:** 15 December 2026  
-**Status:** Complete security proposal for Product Owner approval; implementation and production release remain gated  
-**Decision owner:** Product Owner (approval pending)  
+**Status:** Approved security architecture and offline policy parameters; implementation and production release remain gated  
+**Decision owner:** Product Owner (policy parameters approved 15 December 2026)  
 **Related:** Product Vision v1.1; Technical Feasibility v1.1 §§10.2, 13 Gate 4, 19.4–19.5; ADR-0003; ADR-0006; Findings F-04, F-05 and F-10
 
 ## Context
@@ -20,7 +20,7 @@ ADR-0003 correctly required a reserved spending authority, bounded liability and
 - Pending events are provisional until the server settles them. Client balance, `balance_after`, client revision, wall clock and self-reported event timestamps are never accepted as the server balance.
 - Premium entitlement and Reward wallet remain separate ledgers and state machines.
 
-### 2. Offline liability limits (proposed for Product Owner approval)
+### 2. Offline liability limits (Product Owner-approved 15 December 2026)
 
 The MVP lease applies these independent hard limits:
 
@@ -64,7 +64,7 @@ A single account may have only one active or unresolved offline Reward lease. Al
 - Device signatures, Keystore attestation, Play Integrity, monotonic timestamps and event hash chains are risk/consistency signals. None proves that recitation occurred.
 - Reward sync includes minimal metadata only; no raw recitation audio or transcript.
 
-### 6. Reboot, lost device and late settlement (proposed recovery policy)
+### 6. Reboot, lost device and late settlement (approved recovery policy)
 
 - Use `SystemClock.elapsedRealtime()` for within-boot interval measurement. Wall clock is display metadata, not a security timer.
 - A changed or unavailable boot marker, inconsistent elapsed time or uncertain lease status terminates further offline Reward operations and triggers fail-open. Pre-reboot pending events remain available for sync within the settlement grace.
@@ -107,7 +107,8 @@ Trade-offs:
 
 ## Approval and acceptance gates before production
 
-- Product Owner explicitly approves the visible pending/rejected/review UX, the 7,200-second offline grant quota, the spend ceiling of opening confirmed balance + 7,200 seconds (maximum 14,400 seconds), and the 72-hour settlement grace.
+- [x] Product Owner approved the offline grant quota of 7,200 seconds per lease, spend ceiling of opening confirmed balance + 7,200 seconds (maximum 14,400 seconds), and 72-hour settlement grace on 15 December 2026.
+- [ ] Product Owner acceptance of the final in-app pending/rejected/review wording and interaction before implementation release.
 - Supabase migrations, table/function grants, RLS and server-only write path are reviewed.
 - Unit/property, replay, idempotency, concurrency, rejection, reboot, late sync and lost-device tests pass.
 - Real Android device/OEM offline, process-death, reboot and storage tests pass.
