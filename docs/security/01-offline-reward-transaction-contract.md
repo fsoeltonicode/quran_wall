@@ -196,7 +196,7 @@ Server/API validation:
 14. Persist per-event outcomes, accepted ledger entries, the updated wallet projection/revision, counters, last sequence/hash and audit metadata in the same transaction.
 15. Return the authoritative server balance, revision, accepted/rejected/held events and stable reason codes. Local UI reconciles by event ID; no last-write-wins.
 
-**Atomicity:** a structural failure (bad signature, hash-chain break, sequence conflict, wrong device/lease) places the lease on hold and commits no later sequence. A validly structured business rejection (e.g. unsupported model or grant over policy) is recorded as rejected and later sequence events can be replayed against the balance after that rejected event. Each accepted/rejected chunk and its cursor update commit atomically.
+**Atomicity:** a structural failure (bad signature, hash-chain break, sequence conflict, wrong device/lease) moves the lease to `HELD_REVIEW` and commits no later sequence. A validly structured business rejection (e.g. unsupported model or grant over policy) is recorded as rejected and later sequence events can be replayed against the balance after that rejected event. Each accepted/rejected chunk and its cursor update commit atomically.
 
 Stable reason codes include:
 - `DUPLICATE_IDENTICAL`, `IDEMPOTENCY_CONFLICT`, `SEQUENCE_GAP`, `SEQUENCE_CONFLICT`;
