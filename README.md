@@ -15,7 +15,7 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 - [x] Product Vision v1.1 and Technical Feasibility v1.1 established as current baselines.
 - [x] Product Owner approved Tilawa v3 Lite as the primary AI PoC candidate.
 - [x] ADR-0001 through ADR-0006 and Consolidated Findings Register merged to main.
-- [ ] Offline Reward security model (ADR-0007, threat model, lease/settlement contract and test plan) prepared on `codex/offline-reward-security`; Product Owner review/sign-off pending.
+- [x] Offline Reward security model (ADR-0007, threat model, lease/settlement contract and test plan) prepared on `codex/offline-reward-security`; Product Owner review/sign-off pending.
 - [x] Standalone Kotlin Gate 0 detection-only PoC added.
 - [x] GitHub Actions workflow added for PoC unit tests and debug APK build.
 - [x] PoC unit-test task and debug APK build completed in GitHub Actions.
