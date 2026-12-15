@@ -1,37 +1,42 @@
 # Project Status
 
 **As of:** 15 December 2026  
-**Current milestone:** M0 — Baseline, research revalidation, and working agreement  
-**Overall state:** Product Vision v1.1 and Technical Feasibility v1.1 are aligned; Product Owner has approved Tilawa v3 Lite as the primary AI PoC candidate. PR #1 is being finalized for merge. Application scaffold not yet started.
+**Current milestone:** Gate 0 — Android foreground-detection PoC  
+**Overall state:** Product Vision v1.1 and Technical Feasibility v1.1 are merged to main. Product Owner has approved Tilawa v3 Lite as the primary AI PoC candidate. A standalone detection-only Kotlin PoC and CI workflow have been added on branch codex/gate0-android-blocker-poc. CI/build and physical-device results are not yet confirmed.
 
 ## Completed
 
-- Product Vision v1.0 retained as historical baseline; Product Vision v1.1 established as the current canonical product baseline, with the approved Tilawa v3 Lite PoC priority.
-- Technical Feasibility v1.0 retained as historical baseline.
-- Independent research revalidation completed against primary Android, Google Play, Flutter, Supabase, JDIH Komdigi, model-card, repository, and license sources.
-- Technical Feasibility v1.1 aligned with Product Vision v1.1, including the accepted AI PoC priority and explicit Kotlin single-writer native state ownership.
-- ADR proposals prepared for architecture boundary, AccessibilityService PoC, offline ledger, AI selection, child/social compliance, and Supabase security.
-- Repository status confirmed: documentation-only baseline; no app/backend implementation was present at review time.
+- Product Vision v1.0 retained as historical baseline; Product Vision v1.1 is the current canonical product baseline.
+- Technical Feasibility v1.1 aligned with Product Vision v1.1, including approved Tilawa v3 Lite PoC priority and Kotlin single-writer native state ownership.
+- PR #1 merged to main: documentation, ADRs, and consolidated findings register.
+- ADR-0002 updated to accept a detection-only Gate 0 PoC while keeping intervention and production approval pending.
+- Standalone Kotlin Android PoC added for one explicitly selected test package (com.android.chrome).
+- PoC disclosure/consent screen, local observation counter, exact package/event filter, four unit tests, and GitHub Actions debug-build workflow added.
 
-## Not yet implemented
+## Not yet verified or implemented
 
-- Flutter application source and Android Gradle project.
-- Pigeon-generated Flutter–Kotlin bridge and native service modules.
-- Supabase project schema/migrations and backend functions.
-- Android blocker proof of concept and Google Play policy declaration/review.
+- GitHub Actions unit-test and Android debug-build result for the new branch.
+- APK installation and manual test on a physical Android device.
+- Foreground detection reliability across Android versions and OEM families.
+- Service lifecycle behavior across reboot, force stop, battery restrictions, app updates, and permission revocation.
+- Written AccessibilityService policy assessment and final Play Console declaration/demo.
+- Any intervention UI or actual application blocking. The current PoC deliberately has none.
+- Flutter application source and integrated product Android scaffold.
+- Pigeon-generated Flutter–Kotlin bridge and production native service modules.
+- Supabase schema/migrations and backend functions.
 - Offline Reward ledger and unresolved-device settlement.
-- On-device AI model integration and device benchmark.
+- Tilawa v3 model integration and independent device benchmark.
 - Google Play Billing integration.
-- Automated CI/CD and APK artifact publishing.
 - Child age assurance / guardian workflow and operational Social moderation.
 
-## Next milestone: Gate 0 — Android App Blocker design and proof of concept
+## Gate 0 — next actions
 
-1. Design the minimum viable blocker state machine, permissions/disclosures, target-app allowlist, emergency/fail-open behavior, and supported device matrix.
-2. Build a Kotlin-only isolated PoC for the narrow foreground-detection/intervention candidate; do not build the full Flutter product around an unproven assumption.
-3. Test on physical Android devices across OS/OEM variants, lifecycle events, permission revocation, reboot, and battery restrictions.
-4. Prepare the AccessibilityService policy declaration, prominent disclosure, consent flow, and Play Console review evidence.
-5. Record Gate 0 results and obtain a Product Owner GO / CONDITIONAL GO / NO-GO decision.
-6. If Gate 0 passes, proceed to M1 Flutter/Kotlin scaffold and CI foundation; if not, evaluate the lower-risk fallback product flow.
+1. Obtain and inspect the GitHub Actions result for the PoC branch; fix compilation/test failures if observed.
+2. Install the debug APK on physical devices with Chrome present and execute the manual test plan in docs/gate0/01-manual-device-test-plan.md.
+3. Record device/OEM/version evidence for detection, disable/revoke, Home/Back/Settings, reboot, force stop, and battery behavior.
+4. Complete a written policy/privacy assessment of the actual service configuration and disclosure. The checklist is preparation only, not Google Play approval.
+5. Decide whether the detection result is reliable enough to justify a separate intervention design. Any overlay/intervention is a new sub-gate; do not add it by assumption.
+6. Record Gate 0 as GO / CONDITIONAL GO / NO-GO. If the policy or technical pathway is unacceptable, use the reminder/commitment fallback.
+7. Proceed to M1 Flutter/Kotlin product scaffold only after the relevant Gate 0 decision.
 
 No production blocker, offline wallet spending, subscription, AI scoring, social, or child-account feature should be presented as complete until its defined proof/policy gates pass.
