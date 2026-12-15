@@ -1,8 +1,8 @@
 # ADR-0007: Bounded offline Reward authority and atomic settlement
 
 **Date:** 15 December 2026  
-**Status:** Accepted security architecture; implementation and production release remain gated  
-**Decision owner:** Product Owner  
+**Status:** Complete security proposal for Product Owner approval; implementation and production release remain gated  
+**Decision owner:** Product Owner (approval pending)  
 **Related:** Product Vision v1.1; Technical Feasibility v1.1 §§10.2, 13 Gate 4, 19.4–19.5; ADR-0003; ADR-0006; Findings F-04, F-05 and F-10
 
 ## Context
@@ -20,7 +20,7 @@ ADR-0003 correctly required a reserved spending authority, bounded liability and
 - Pending events are provisional until the server settles them. Client balance, `balance_after`, client revision, wall clock and self-reported event timestamps are never accepted as the server balance.
 - Premium entitlement and Reward wallet remain separate ledgers and state machines.
 
-### 2. Offline liability limits
+### 2. Offline liability limits (proposed for Product Owner approval)
 
 The MVP lease applies these independent hard limits:
 
@@ -42,7 +42,7 @@ A single account may have only one active or unresolved offline Reward lease. Al
 
 - The server issues the lease only after authenticated ownership, active Premium offline entitlement, device registration and no active/unresolved lease are verified.
 - Lease expiry is the earliest of server issue time + 24 hours and Premium offline entitlement expiry.
-- The lease is signed by the server and bound to account ID, installation/device ID, device public-key ID, starting wallet revision/balance, budgets, policy/model allowlist, sequence start, nonce and fixed settlement deadline.
+- The lease is signed by the server and bound to account ID, installation/device ID, device public-key ID, starting wallet revision/balance, budgets, policy/model allowlist, sequence start, nonce and fixed settlement deadline. The reservation is an exclusive wallet-write/lease-authority lock, not an upfront deduction from the user's confirmed reward balance.
 - The device verifies the server signature locally; the server verifies the same lease during settlement.
 - Lease revocation is recorded server-side. The server must not pretend a disconnected device can be remotely stopped. Its cached offline authority remains a bounded residual risk until the lease expires.
 - Lease expiry ends offline grant/spend authority. It does not expire already-confirmed Reward minutes.
@@ -64,11 +64,11 @@ A single account may have only one active or unresolved offline Reward lease. Al
 - Device signatures, Keystore attestation, Play Integrity, monotonic timestamps and event hash chains are risk/consistency signals. None proves that recitation occurred.
 - Reward sync includes minimal metadata only; no raw recitation audio or transcript.
 
-### 6. Reboot, lost device and late settlement
+### 6. Reboot, lost device and late settlement (proposed recovery policy)
 
 - Use `SystemClock.elapsedRealtime()` for within-boot interval measurement. Wall clock is display metadata, not a security timer.
 - A changed or unavailable boot marker, inconsistent elapsed time or uncertain lease status terminates further offline Reward operations and triggers fail-open. Pre-reboot pending events remain available for sync within the settlement grace.
-- When a device is reported lost/compromised, mark its lease `REVOKED_PENDING` and revoke account sessions. Keep the reservation and block a second lease until the original expiry + 72-hour grace. This explicitly accounts for the fact that offline revocation is not instantaneous.
+- When a device is reported lost/compromised, mark its lease `REVOKED_PENDING`, revoke account sessions, and hold all not-yet-settled events from that lease for review rather than automatically accepting them. The server cannot independently prove whether they were created before or after the loss/compromise report. Keep the reservation and block a second lease until the original expiry + 72-hour grace. This explicitly accounts for the fact that offline revocation is not instantaneous.
 - A journal received within the grace is validated normally. If no complete valid journal is received by the fixed deadline, mark the lease `ORPHANED_CLOSED`, release the reservation, preserve the last confirmed wallet balance, and reject all later events from that lease.
 - Unsynced events lost with the device/key cannot be reconstructed. The app must disclose this before uninstall/device transfer and show pending state until settlement.
 
@@ -105,9 +105,9 @@ Trade-offs:
 - Unsynced local events may be lost if the device/key is permanently lost.
 - A modified client can still fabricate provisional activity claims; the per-lease quota bounds but does not eliminate this risk.
 
-## Acceptance gates before production
+## Approval and acceptance gates before production
 
-- Product Owner accepts the visible pending/rejected/review UX and offline quotas.
+- Product Owner explicitly approves the visible pending/rejected/review UX, independent 7,200-second offline grant/spend quotas and the 72-hour settlement grace.
 - Supabase migrations, table/function grants, RLS and server-only write path are reviewed.
 - Unit/property, replay, idempotency, concurrency, rejection, reboot, late sync and lost-device tests pass.
 - Real Android device/OEM offline, process-death, reboot and storage tests pass.
