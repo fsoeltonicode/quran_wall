@@ -27,12 +27,12 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 
 ## Authoritative product documents
 
-The Markdown files are the canonical, machine-readable source for planning and AI-assisted implementation. The Word files are formatted reading/review copies of the same baselines.
+The Markdown files in this repository are the canonical source for planning, product decisions, and AI-assisted implementation. Keeping one canonical text source prevents coding agents from reading a stale or conflicting copy.
 
-| Document | Markdown (canonical) | Word (reading copy) |
-|---|---|---|
-| 00 — Product Vision v1.0 | [Open](docs/baseline/00-product-vision-v1.0.md) | [Download](docs/baseline/00-product-vision-v1.0.docx) |
-| 01 — Technical Feasibility v1.0 | [Open](docs/baseline/01-technical-feasibility-v1.0.md) | [Download](docs/baseline/01-technical-feasibility-v1.0.docx) |
+| Document | Canonical baseline |
+|---|---|
+| 00 — Product Vision v1.0 | [Open](docs/baseline/00-product-vision-v1.0.md) |
+| 01 — Technical Feasibility v1.0 | [Open](docs/baseline/01-technical-feasibility-v1.0.md) |
 
 Start with [the documentation index](docs/README.md) and [the AI coding instructions](AGENTS.md).
 
