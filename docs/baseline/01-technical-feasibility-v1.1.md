@@ -38,7 +38,7 @@ Seluruh analisis harus konsisten dengan `00 — Product Vision v1.0`, terutama:
 - Katalog aplikasi target MVP hanya mencakup tiga kategori: **Game, Media Sosial, dan Hiburan**. Tidak ada kategori keempat dalam MVP; kategori tambahan memerlukan change control. Pemilihan target memakai katalog aplikasi yang didukung dan tidak bergantung pada `QUERY_ALL_PACKAGES`.
 - AccessibilityService sebagai kandidat yang harus diuji, bukan keputusan produksi final; UsageStatsManager sebagai pendukung/diagnostik.
 - Fail-open dan Emergency Access sebagai prinsip keselamatan wajib.
-- AI tilawah/tasmi' berjalan on-device/offline, dengan Tilawa v2 Lite dan quran-asr-small sebagai kandidat PoC.
+- AI tilawah/tasmi' berjalan on-device/offline. Shortlist PoC aktif adalah Tilawa v3 Lite (recitation tracking/memorization mismatch), Golden Quran Tasmee Engine (Android-native comparator), dan Abdou quran-asr-small (ASR baseline saja). Belum ada model yang dipilih untuk produksi; hasil dan batas kandidat dijelaskan di §6.2 dan §19.6.
 - Quran Reader, progres, bookmark, audio, dan konten offline.
 - Google Play Billing langsung untuk trial/Premium/Gift pada Android.
 - Supabase sebagai backend; Google Sign-In; sinkronisasi sejak awal.
@@ -122,7 +122,9 @@ Rekomendasi awal adalah **Flutter-first dengan Android native module berbasis Ko
 - **Flutter application:** login, home, Quran Reader, Reward, Social, Premium, dan UI Mode Keluarga dengan feature gating per kelompok usia.
 - **Guardian / child profile layer:** profil anak yang terhubung ke akun wali, consent record, age band, feature flags, dan parental controls; detail verifikasi harus ditetapkan setelah legal/privacy review.
 - **Android native layer (Kotlin):** permission, blocker adapter/service status, package checks, audio/background integration, serta billing adapter bila dibutuhkan.
-- **Local data layer:** SQLite, cache reader, bookmark/progres, dan transactional outbox untuk sinkronisasi.
+- **Kotlin-owned native state store:** satu database lokal yang menjadi satu-satunya writer untuk state blocker, sesi/foreground timer, offline lease, provisional reward state, append-only reward journal, dan reward outbox. Room 3.0 adalah kandidat, belum pilihan final sampai compatibility spike lulus.
+- **Flutter-owned reader store:** store terpisah hanya bila diperlukan untuk cache teks/konten reader, bookmark, posisi baca, dan preferensi reader. Drift/SQLite dapat dievaluasi untuk domain reader ini; tidak boleh menulis state blocker, timer, lease, atau reward wallet.
+- **Cross-layer contract:** Flutter membaca projection/status dan mengirim command melalui Pigeon; tidak mengakses tabel native secara langsung atau membuat salinan wallet yang dapat ditulis.
 - **On-device AI runtime:** model ONNX dan adapter inference; audio bacaan tetap diproses di perangkat.
 - **Supabase backend:** Auth, PostgreSQL, RLS, Edge Functions, Storage, profil, subscription, gift ledger, task, dan sinkronisasi.
 - **External platform services:** Google Play Billing untuk purchase/RTDN serta Google Sign-In untuk autentikasi.
@@ -131,15 +133,16 @@ Rekomendasi awal adalah **Flutter-first dengan Android native module berbasis Ko
 
 ### 4.2 Batas tanggung jawab komponen
 
-| Komponen | Tanggung jawab | Tidak boleh menjadi tanggung jawab |
+| Komponen / store | Tanggung jawab dan hak tulis | Batas yang dilarang |
 |---|---|---|
-| Flutter UI | Screen, navigation, user flows, settings, reader interface, task/gift experience | Directly deciding trusted Premium entitlement or bypassing native OS permissions. |
-| Kotlin native layer | Android permissions, service lifecycle, package checks, native audio/billing integration where required | Menyimpan aturan produk yang berbeda dari domain layer tanpa kontrak yang jelas. |
-| Blocker engine | Memantau kondisi target dan menerapkan aturan intervensi yang disetujui | Menjamin kontrol absolut atas perangkat atau menghalangi emergency/uninstall. |
-| Local database | Offline reader state, bookmarks, progress, pending sync events, local preferences | Menjadi sumber tunggal untuk purchase validation. |
-| On-device AI | Memproses bacaan lokal dan memberi status berbasis confidence yang diuji | Mengirim audio ke backend, menilai seluruh tajwid, atau bertindak sebagai otoritas agama. |
-| Supabase | Auth, database, RLS, Edge Functions, server-side business rules, audit | Mempercayai status purchase atau reward hanya dari klaim client. |
-| Google Play | Checkout Android, product catalog, subscription status, purchase state | Menyediakan aturan sosial, reward time wallet, atau gift queue milik aplikasi. |
+| Flutter UI | Screen, navigation, user flows, settings, reader interface, task/gift experience; menampilkan projection dari state native | Tidak menghitung timer blocker, tidak mengubah reward balance/lease/journal, dan tidak menjadi sumber kebenaran entitlement. |
+| Flutter-owned reader store | Cache reader, metadata konten, bookmark, posisi baca, progres reader, dan preferensi UI bila store terpisah dibutuhkan | Tidak menyimpan salinan writable dari blocker state, reward wallet, offline lease, atau native timer. |
+| Kotlin native layer | Permission, service lifecycle, package checks, foreground target state, blocker timer, native state transitions, boot recovery | Tidak mengandalkan lifecycle Flutter/Dart untuk menjaga state native. |
+| Kotlin-owned native state store | Satu-satunya writer lokal untuk blocker/reward native state, lease, sesi, provisional wallet state, append-only reward journal, dan transactional reward outbox | Tidak menjadi otoritas final purchase/Premium atau accepted server ledger; Flutter tidak boleh menulis domain ini. |
+| Pigeon API | Typed command/query dan projection antara Flutter dengan Kotlin | Bukan storage kedua dan bukan kanal untuk arbitrary SQL/direct database access. |
+| On-device AI | Memproses audio lokal dan menghasilkan output advisory/confidence sesuai scope model yang diuji | Tidak mengirim audio mentah ke backend, menilai seluruh tajwid, atau bertindak sebagai otoritas agama. |
+| Supabase | Auth, database, RLS, Edge Functions, server-side business rules, accepted reward ledger, purchase/gift entitlement, audit | Tidak mempercayai status purchase atau reward hanya dari klaim client. |
+| Google Play | Checkout Android, product catalog, subscription status, purchase state | Tidak menyediakan aturan sosial, reward time wallet, atau gift queue milik aplikasi. |
 
 ### 4.3 Prinsip arsitektur
 
@@ -278,12 +281,24 @@ AI pada baseline Product Vision v1.0 hanya membantu memeriksa kecocokan ayat/uru
 
 Jalur manual/senyap tetap tersedia dengan status `SELF_CONFIRMED`. AI `UNCERTAIN` harus memberi kesempatan untuk mencoba lagi atau menggunakan jalur manual bila diaktifkan.
 
-### 6.2 Kandidat model
+### 6.2 Kandidat model dan status shortlist aktif
 
-| Kandidat | Informasi yang dapat diverifikasi | Potensi | Batas/ketidakpastian | Keputusan |
-|---|---|---|---|---|
-| **Tilawa v2 Lite** | Halaman pengembang menyebut model Lite sekitar 24,7 MB, berjalan on-device, kode MIT, weights CC BY 4.0 dengan atribusi. Pengembang melaporkan evaluasi 191 rekaman recitation dan kemampuan mendeteksi kata salah/terlewat/berlebih serta lompatan bagian. Model tidak menilai tajwid. [R11] | Kandidat PoC pertama karena ukuran relatif kecil dan output fokus ke posisi bacaan/kesalahan hafalan. | Hasil merupakan klaim pengembang; halaman menyebut pengukuran speed dilakukan pada laptop dan pengujian ponsel masih menjadi pekerjaan berikutnya. Performa pada Android low-end belum terbukti. | **PoC utama, bukan model produksi final** |
-| **quran-asr-small** | Model card menyebut 33M parameter, file int8 ONNX sekitar 36 MB, mode offline pada ponsel, Hafs dan Warsh; lisensi model dicantumkan MIT. Benchmark Quran-Lab 600 klip melaporkan 4,49% WER dan 2,17% CER. [R12] | Kandidat pembanding teknis dan alternatif untuk menguji dukungan riwayat Hafs/Warsh. | Benchmark tidak sama dengan kinerja pengguna Quran App Blocker; lisensi dataset pelatihan dan seluruh dependencies harus diperiksa terpisah. RAM/runtime nyata belum diukur. | PoC pembanding |
+**Shortlist PoC aktif — belum ada pilihan model produksi.** Tiga kandidat berikut memiliki peran berbeda dan tidak boleh diperingkat hanya dengan membandingkan angka benchmark yang berasal dari korpus atau tugas berbeda.
+
+| Kandidat | Peran dalam PoC | Hasil publik yang dilaporkan (klaim pengembang/model card) | Lisensi dan batas utama |
+|---|---|---|---|
+| **Tilawa v3 Lite** | Kandidat utama untuk recitation tracking dan mismatch hafalan dasar. | Model card menyebut ukuran Lite sekitar 24,87 MB (Full 68,11 MB), 388 held-out learner clips, precision 98,3%, recall 82,9%, phone PER 16,06%, dan qdat-bench PER 2,68%. | Kode SDK MIT; weights v3 CC BY 4.0 dengan atribusi. Scope Hafs; suara anak belum dievaluasi; hadr cepat di luar cakupan yang dilaporkan. Package, runtime, dan performa pada perangkat Android target harus diuji. [R41][R42] |
+| **Golden Quran Tasmee Engine** | Comparator Android-native untuk pencocokan bacaan; evaluasi integrasi C11/JNI dan kematangan pemeliharaan menjadi bagian PoC. | Repository melaporkan weights sekitar 24,6 MB dan engine sekitar 0,1 MB; PER 0,92% studio, 1,04% pada noisy three-ayah, 3,31% ordinary-user recordings; 78,3% planted word mistakes caught dan 2,0% correct recitations memiliki minimal satu marked word. | Kode Unlicense; weights CC BY-SA 4.0. MODEL_LICENSE menyatakan penggunaan app gratis/berbayar diperbolehkan dengan attribution dan training-data credits; weights yang diubah/retrained tetap CC BY-SA 4.0. Aset token/span turunan Tanzil memiliki kewajiban CC BY 3.0 terpisah. Hafs; keterbatasan tajwid dan suara anak masih perlu dievaluasi; periksa NOTICE dan seluruh provenance. [R43] |
+| **Abdou quran-asr-small** | ASR/transcription baseline dan comparator; bukan standalone tajwid grader atau bukti final validitas recitation. | Model card menyebut 33M parameter, sekitar 36 MB int8 ONNX, overall WER/CER 4,49/2,17 dan phone-subset WER/CER 10,45/2,84. | Model card mencantumkan MIT; dataset pelatihan, reference text, dan dependencies memiliki ketentuan tersendiri yang harus diperiksa. ASR transcription/ayah matching bukan penilaian tajwid. [R44] |
+
+Seluruh angka di atas adalah laporan pengembang dan **belum direproduksi secara independen oleh Quran Wall**. Dataset, label, normalisasi, tugas, dan skema scoring berbeda; angka PER/WER/CER tidak dapat dibandingkan langsung sebagai satu ranking. Candidate role hanya menentukan apa yang diuji, bukan keputusan adopsi.
+
+**Aturan keputusan:**
+1. Tilawa v3 Lite diuji untuk tugas recitation tracking/mismatch sesuai klaim scope-nya.
+2. Golden Quran diuji sebagai implementasi Android-native pembanding, dengan pemeriksaan khusus pada JNI, ABI, maintenance, provenance, dan kewajiban CC BY-SA.
+3. quran-asr-small digunakan sebagai ASR baseline saja; jangan menyimpulkan kemampuan tajwid atau reward verification dari WER/CER.
+4. Tidak ada kandidat yang boleh ditetapkan sebagai model produksi sebelum benchmark bersama, pemeriksaan lisensi, dan domain review lulus.
+5. Anak, qira'at/riwayah yang tidak tercakup, serta tempo/kondisi di luar evaluasi harus ditandai unsupported/uncertain; jangan mengekstrapolasi hasil model.
 
 ### 6.3 Rekomendasi pipeline AI
 
@@ -298,18 +313,18 @@ Jalur manual/senyap tetap tersedia dengan status `SELF_CONFIRMED`. AI `UNCERTAIN
 
 ### 6.4 Kriteria PoC AI
 
-Pengujian wajib dilakukan menggunakan rekaman evaluasi independen dan perangkat Android nyata, termasuk low-end. Ukur:
+Pengujian wajib memakai satu protokol benchmark bersama, rekaman evaluasi yang hak penggunaannya jelas, blind speaker-disjoint holdout, split train/validation/test yang terdokumentasi, dan pemeriksaan data leakage/contamination. Gunakan perangkat Android fisik, termasuk low-end. Ukur:
+- metrik yang sesuai tugas masing-masing model: WER/CER/PER untuk recognition dan precision/recall per jenis mismatch; jangan gabungkan menjadi satu skor lintas tugas;
+- kemampuan mendeteksi kata salah, terlewat, berlebih, dan skipped passages sesuai kemampuan kandidat;
+- false positive pada bacaan benar, false negative pada kesalahan yang sengaja diberi label, serta jumlah hasil `UNCERTAIN`;
+- kalibrasi confidence dan perilaku pada ambang keputusan;
+- waktu load/cold start, latency per segmen, dan waktu total sesi;
+- RAM puncak, ukuran model terpasang, CPU, baterai, suhu/thermal throttling, crash, dan storage;
+- strata dewasa secara terpisah; suara anak hanya jika ada dataset yang sesuai, persetujuan dan privacy basis yang sah, serta review khusus;
+- phone/studio, near/far microphone, hening/noise, tempo, jeda, napas, dialek, kemampuan pembaca, dan variasi yang memang berada dalam scope;
+- batas riwayat/qira'at yang didukung. Jangan menganggap model mendukung riwayat lain hanya karena model berbeda menyebut dukungan tersebut.
 
-- word error rate / character error rate pada set uji yang representatif;
-- kemampuan mendeteksi kata salah, terlewat, berlebih, dan skipped passages;
-- false positive dan false negative per jenis kesalahan;
-- kualitas confidence score dan jumlah hasil `UNCERTAIN`;
-- waktu mulai model, latency per segmen, dan waktu total sesi;
-- RAM puncak, ukuran model terpasang, CPU, baterai, suhu, dan crash;
-- perilaku pada suara pelan/keras, dialek, tempo, jeda, napas, noise, gema, dan mikrofon berbeda;
-- ketahanan terhadap perubahan qira'at/riwayat yang belum dinyatakan didukung.
-
-**Threshold produksi belum ditetapkan dalam Product Vision.** Product Owner bersama reviewer Al-Qur'an dan engineering harus menyetujui threshold setelah hasil uji tersedia. Jangan memilih angka threshold hanya dari benchmark publik.
+**Threshold produksi belum ditetapkan dalam Product Vision.** Product Owner bersama reviewer Al-Qur'an yang kompeten dan engineering harus menyetujui threshold setelah hasil uji tersedia. Jangan memilih angka threshold hanya dari benchmark publik.
 
 ### 6.5 Perangkat dan mode dukungan
 
@@ -479,7 +494,11 @@ RLS harus dibuat berdasarkan ownership dan relasi data, bukan berdasarkan filter
 
 ### 10.2 Sinkronisasi offline-first dan Quran Reward ledger
 
-Product Vision v1.0 memutuskan reward offline boleh diberikan dan dipakai selama entitlement Premium offline masih valid. Implementasi menggunakan **local SQLite + transactional outbox + server-authoritative ledger**.
+Product Vision v1.0 memutuskan reward offline boleh diberikan dan dipakai selama entitlement Premium offline masih valid. Untuk Android, **Kotlin-owned native state store** menjadi satu-satunya writer lokal untuk blocker/reward state, offline lease, provisional reward state, append-only reward journal, dan transactional reward outbox. **Room 3.0 adalah kandidat implementasi**, bukan keputusan final sampai compatibility spike terhadap minSdk, KSP, coroutines, migration, backup/recovery, dan test tooling lulus.
+
+Flutter tidak boleh memiliki wallet/timer/lease table kedua atau menulis native reward state. Flutter mengirim command dan membaca status/projection melalui Pigeon. Store Flutter/Dart terpisah boleh digunakan untuk domain reader (cache, bookmark, posisi baca, preferensi), tetapi tidak untuk reward/blocker state. Server tetap menjadi otoritas accepted reward ledger dan purchase entitlement.
+
+**Arsitektur transaksi:**
 
 **Arsitektur transaksi:**
 
@@ -500,15 +519,16 @@ Product Vision v1.0 memutuskan reward offline boleh diberikan dan dipakai selama
 
 **Konflik dan anomali:** jika server menolak event setelah rekonsiliasi, server memperbarui wallet revision dan mencatat anomali untuk ditinjau; aplikasi harus memberi status yang jelas dan tidak menghapus data lokal tanpa audit. Aturan koreksi saldo dan penanganan abuse ditentukan dalam SRS sebelum produksi.
 
-| Data | Aturan sinkronisasi awal |
-|---|---|
-| Bookmark | Merge berdasarkan ID unik; hapus/tambah dicatat sebagai event. |
-| Reader preference | Last-write-wins berbasis revision/timestamp server, dengan konflik dapat ditampilkan bila bermakna. |
-| Last reading position | Simpan posisi terakhir yang dipilih pengguna; hindari overwrite oleh sesi lama. |
-| Offline Quran content/audio | Cache lokal terverifikasi; konten berlisensi dapat ditarik bila lisensi berakhir. |
-| Reward balance | Append-only event ledger; server authority, local provisional usage with valid lease; never last-write-wins. |
-| Purchase/Premium/Gift | Server-authoritative; tidak boleh digabung dengan last-write-wins client. |
-| Social tasks | Server-authoritative state machine; client hanya mengirim command yang valid. |
+| Domain/data | Pemilik store lokal | Aturan sinkronisasi awal |
+|---|---|---|
+| Bookmark dan progres reader | Flutter-owned reader store (bila dipakai) | Merge berdasarkan ID/event unik; perubahan dicatat dan disinkronkan per domain. |
+| Reader preference dan last reading position | Flutter-owned reader store (bila dipakai) | Simpan revision/time dan hindari overwrite oleh sesi lama; konflik bermakna dapat ditampilkan. |
+| Offline Quran content/audio | File/cache reader; metadata dikelola reader store | Cache lokal terverifikasi; konten berlisensi dapat ditarik bila lisensi berakhir. |
+| Blocker status, target foreground session, native timer | Kotlin-owned native state store | Ditulis hanya oleh Kotlin owner; Flutter membaca projection/status melalui Pigeon. |
+| Offline lease, provisional reward state, pending reward events/outbox | Kotlin-owned native state store | Append-only local journal dan idempotent outbox; tidak boleh last-write-wins. |
+| Accepted reward balance/ledger | Supabase/PostgreSQL | Server-authoritative; transaksi atomik, idempotency, dan rekonsiliasi. |
+| Purchase/Premium/Gift | Google Play state + server entitlement ledger | Server-authoritative; tidak boleh digabung dengan last-write-wins client. |
+| Social tasks | Supabase state machine | Server-authoritative; client hanya mengirim command yang valid. |
 
 Jangan memakai satu strategi konflik global untuk semua domain. Local DB, outbox, retry, idempotency, dan conflict rules harus dirancang dan diuji per domain. [R23]
 ### 10.6 Age assurance, child account, dan parental controls
@@ -671,11 +691,18 @@ A country is not enabled until all mandatory legal, platform, billing, content, 
 
 ### Gate 1 — AI feasibility
 
-**Tujuan:** memilih model untuk V1.0 tanpa mengandalkan benchmark vendor semata.
+**Tujuan:** mengevaluasi tiga kandidat aktif tanpa mengandalkan benchmark vendor semata dan tanpa membandingkan metrik dari tugas/korpus yang berbeda.
 
-**Aktivitas:** integrasi Tilawa v2 Lite dan quran-asr-small, profiling perangkat low-end, uji dataset independen, uji confidence, review lisensi, dan validasi ahli terhadap corpus.
+**Shortlist dan peran PoC:**
+- Tilawa v3 Lite: kandidat utama untuk recitation tracking/mismatch hafalan dasar.
+- Golden Quran Tasmee Engine: comparator Android-native, termasuk uji integrasi C11/JNI, ABI, maintenance, dan kewajiban lisensi.
+- Abdou quran-asr-small: ASR/transcription baseline saja; bukan tajwid grader atau reward verifier.
 
-**Output:** laporan model comparison, per-device performance, error analysis, license inventory, rekomendasi model dan batas dukungan.
+**Aktivitas:** tetapkan benchmark blind speaker-disjoint dengan label yang ditinjau reviewer Quran yang kompeten; lakukan split dan contamination check; ukur quality, false-positive/false-negative, uncertainty/calibration, performa perangkat Android, dan lisensi per komponen. Pisahkan hasil dewasa dan anak; jangan memakai suara anak tanpa data, persetujuan, dan review khusus.
+
+**Output:** laporan per kandidat dan per tugas, per-device performance, error analysis, batas dukungan yang eksplisit, SBOM/license register, dan rekomendasi apakah kandidat dilanjutkan, digabung, atau dihentikan.
+
+**Gate:** tidak ada model produksi yang dipilih dari hasil benchmark publik saja. Hasil AI tetap advisory dan tidak otomatis membuktikan aktivitas/reward.
 
 ### Gate 2 — Quran content foundation
 
@@ -728,10 +755,11 @@ A country is not enabled until all mandatory legal, platform, billing, content, 
 | Android target API | API 36+ untuk Google Play submission saat dokumen dibuat | Ketentuan distribusi; cek ulang sebelum release |
 | App catalog | MVP Game, Media Sosial, Hiburan; curated package catalog; package baru perlu manifest + release; no QUERY_ALL_PACKAGES | Baseline Product Vision v1.0 |
 | Blocker detection | AccessibilityService candidate only after policy review; UsageStats for support/diagnostics | PoC kritis |
-| AI | Tilawa v2 Lite first PoC; quran-asr-small comparator | Rekomendasi PoC |
-| AI runtime | ONNX/runtime kompatibel; model anak memerlukan evaluasi terpisah | Perlu benchmark |
+| AI shortlist | Tilawa v3 Lite (recitation tracking), Golden Quran Tasmee Engine (Android-native comparator), Abdou quran-asr-small (ASR baseline only) | PoC shortlist; no production model selected |
+| AI runtime | Runtime/ABI ditentukan melalui compatibility and device benchmark per candidate; model anak memerlukan evaluasi dan consent terpisah | Perlu benchmark |
 | Reader text | Tanzil Uthmani candidate with exact attribution and immutable text | Rekomendasi |
-| Local database | SQLite (Drift atau equivalent) | Rekomendasi |
+| Native blocker/reward store | Kotlin-owned single-writer store; Room 3.0 candidate after compatibility spike; Flutter accesses projection/commands via Pigeon | Architecture recommendation; engine not yet selected |
+| Flutter reader store | Separate Flutter/Dart-owned store only for reader cache/bookmark/progress/preferences; Drift/SQLite may be evaluated; no reward/blocker records | Recommendation; scope/library to be confirmed |
 | Sync | Outbox + idempotent API + domain-specific conflict rules | Rekomendasi |
 | Backend | Supabase Auth, PostgreSQL, RLS, Edge Functions | Baseline + rekomendasi implementasi |
 | Billing | Google Play Billing direct, BillingGateway abstraction | Baseline + compatibility spike |
@@ -763,6 +791,7 @@ Hal berikut masih memerlukan keputusan Product Owner atau bukti tambahan. Parame
 8. Target Audience declaration dan Google Play Families obligations untuk kombinasi adult/family experience.
 9. SKU Gift, klasifikasi one-time service entitlement, multi-product checkout eligibility, auto-renew priority, dan refund/revoke behavior per gift state.
 10. Koreksi wallet setelah server menolak event offline, operational alert, dan fraud thresholds.
+11. Hasil compatibility spike dan pemilihan final native state store (Room 3.0 atau alternatif yang memenuhi minSdk/toolchain) serta reader store Flutter yang terpisah; ownership per domain tidak boleh berubah tanpa ADR/update baseline.
 11. Retention matrix per kategori termasuk bukti consent anak, audit, backup, vendor, dan legal holds.
 12. Negara ekspansi global pertama setelah Indonesia; harga, konten, privacy, age, support, and localization readiness per country.
 13. Perangkat Android minimum setelah pengujian blocker + AI + reader + audio + billing; kompatibilitas OEM.
@@ -901,7 +930,7 @@ Telaah menggunakan delapan lensa disiplin: Android platform engineering; Google 
 2. Kotlin menjadi pemilik state native yang harus tetap hidup saat Flutter engine/UI tidak aktif: blocker service coordination, permission state, foreground target state, reward timer, local reward journal, and boot recovery.
 3. Gunakan Pigeon dengan platform channels standar untuk kontrak Flutter–Kotlin bertipe. Hindari stringly-typed method calls yang menyebar dan jangan menggunakan Pigeon FFI/JNI preview untuk kebutuhan blocker dasar.
 4. Service native tidak boleh bergantung pada lifecycle widget, isolate Dart, atau callback UI untuk menghitung durasi dan menyimpan event. Persist event/session sebelum mengirim update ke Flutter.
-5. Pilih satu pemilik database lokal untuk reward dan blocker. Room 3.0 Kotlin-first adalah kandidat yang layak dievaluasi (KSP, Coroutines, Flow); jangan membuat wallet kedua yang dapat ditulis terpisah oleh Drift/Flutter. Reader cache dapat memiliki store tersendiri bila ada kebutuhan nyata.
+5. **Pisahkan kepemilikan per domain dan larang dual-writer.** Kotlin-owned native state store adalah satu-satunya writer lokal untuk blocker status, target foreground/session state, native reward timer, offline lease, provisional reward state, append-only reward journal, dan reward outbox. Room 3.0 Kotlin-first adalah kandidat untuk store ini (KSP, Coroutines, Flow), tetapi belum dipilih sampai compatibility spike, migration/recovery test, dan minSdk check lulus. Flutter tidak boleh memiliki atau menulis wallet/timer/lease/journal/outbox kedua; Flutter membaca projection dan mengirim command melalui Pigeon. Flutter/Dart reader store boleh terpisah untuk cache teks/konten, bookmark, posisi baca, progres reader, dan preferensi UI; Drift/SQLite hanya boleh dipertimbangkan untuk domain reader tersebut, bukan native reward/blocker records.
 6. WorkManager digunakan untuk outbox sync, retry, dan reconciliation yang dapat ditunda. WorkManager bukan scheduler presisi detik untuk menghentikan atau membuka aplikasi.
 7. Timer yang berjalan pada satu boot menggunakan SystemClock.elapsedRealtime. Simpan identitas boot session. Nilai elapsedRealtime tidak dapat dibandingkan melewati reboot; bila validitas waktu/lease offline tidak dapat dipastikan setelah reboot, state menjadi UNCERTAIN/DEGRADED dan blocker fail-open.
 
@@ -996,7 +1025,8 @@ Tidak ada aplikasi, migration, billing integration, model integration, atau devi
 
 ### 19.10 Koreksi terhadap versi 1.0
 
-- Tilawa v2 Lite bukan lagi shortlist utama terkini; evaluasi v1.1 memprioritaskan Tilawa v3 Lite dan menambahkan Golden Quran Tasmee Engine sebagai kandidat pembanding.
+- Shortlist AI aktif adalah Tilawa v3 Lite, Golden Quran Tasmee Engine, dan Abdou quran-asr-small dengan peran PoC yang berbeda; seluruh referensi Tilawa v2 Lite di bagian historis tidak lagi menjadi instruksi implementasi aktif.
+- Kepemilikan persistence diperjelas: Kotlin memiliki satu-satunya writer untuk native blocker/reward state dan reward outbox; Flutter reader store, bila ada, hanya menyimpan data reader non-wallet. Room 3.0 adalah kandidat, bukan keputusan library final.
 - SYSTEM_ALERT_WINDOW tidak disamakan dengan TYPE_ACCESSIBILITY_OVERLAY; gunakan mekanisme yang paling sempit dan uji di perangkat.
 - Pigeon/platform channels standar ditambahkan sebagai rekomendasi typed Flutter–Kotlin boundary.
 - UsageStatsManager dinyatakan sebagai diagnostik/statistik, bukan real-time blocking fallback.
@@ -1010,3 +1040,5 @@ Tidak ada aplikasi, migration, billing integration, model integration, atau devi
 **Versi 1.0 — 15 Desember 2026.** Baseline teknis awal repository.
 
 **Versi 1.1 — 15 Desember 2026.** Revalidasi sumber primer dan pembaruan arsitektur Flutter–Kotlin, blocker AccessibilityService, reward offline settlement, Supabase security, shortlist AI, child-safety/UGC, dan release gates. Product Vision v1.0 tidak diubah.
+
+**Pemutakhiran v1.1 — 15 Desember 2026 (konsistensi reviewer).** Seluruh instruksi aktif shortlist AI diselaraskan dengan tiga kandidat PoC pada §6.2/ADR-0004. Kepemilikan database lokal dipisahkan per domain: Kotlin single-writer untuk native blocker/reward state; Flutter reader store terpisah hanya untuk data reader. Room 3.0 dan Drift/SQLite tetap kandidat teknis yang memerlukan compatibility spike, bukan keputusan dependency final.
