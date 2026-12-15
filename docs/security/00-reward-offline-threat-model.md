@@ -112,7 +112,7 @@ Never include raw recitation audio, full transcript, microphone buffers, contact
 
 ## 8. Risk statement
 
-A motivated attacker who controls/root-compromises the device may fabricate a locally eligible activity, use a device-bound key through a modified client, or manipulate the local journal before synchronization. Offline processing cannot independently prove that an act of recitation happened. The design therefore limits how much provisional grant and spend authority one lease can carry, serializes all account wallet writes, preserves the original events, and makes suspicious settlement reviewable. It does not promise fraud-proof or tamper-proof offline rewards.
+A motivated attacker who controls/root-compromises the device may fabricate a locally eligible activity, use a device-bound key through a modified client, manipulate the local journal, or falsify event timestamps before synchronization. Offline processing cannot independently prove that an act of recitation happened. The design therefore limits how much provisional grant and spend authority one lease can carry, serializes all account wallet writes, preserves the original events, and makes suspicious settlement reviewable. It does not promise fraud-proof or tamper-proof offline rewards.
 
 ## 9. References
 
