@@ -13,7 +13,7 @@ The legal baseline now includes PP No. 17/2025, Permenkomdigi No. 9/2026, Kepmen
 
 ## Proposed decision
 
-1. Adopt SEC-10 through SEC-13 as the proposed cross-product security, privacy, child-safety and verification package.
+1. Adopt SEC-10 through SEC-14 as the proposed cross-product security, privacy, child-safety and verification package.
 2. Treat child personal data, guardian evidence, voice/recitation context, Quran reading history, blocker signals, Reward records and social safety cases as Restricted internally; secrets and authentication material remain Secret.
 3. Keep raw audio and full transcript on-device and short-lived. No cloud upload, third-party telemetry, voice identity, biometric matching or model-training reuse by default.
 4. Require purpose-specific, versioned guardian consent for child personal-data processing. Guardian consent is not a substitute for age/risk eligibility, a lawful feature profile, platform policy or child-safe design. A child's understandable assent is an additional safeguard for sensitive optional activity, not a replacement for guardian consent.
@@ -52,7 +52,7 @@ The legal baseline now includes PP No. 17/2025, Permenkomdigi No. 9/2026, Kepmen
 - SEC-10 System Threat Model
 - SEC-11 Privacy Architecture, Data Inventory and Lifecycle Controls
 - SEC-12 Child Safety, Age Assurance and Family Controls
-- SEC-13 Security, Privacy and Child-Safety Test Plan
+- SEC-13 Security, Privacy and Child-Safety Test Plan\n- SEC-14 Child-Accessible Feature Risk Assessment Register
 - PP No. 17 Tahun 2025: https://jdih.komdigi.go.id/produk_hukum/view/id/965/t/peraturan%2Bpemerintah%2Bnomor%2B17%2Btahun%2B2025
 - Permenkomdigi No. 9 Tahun 2026: https://jdih.komdigi.go.id/produk_hukum/view/id/1007/t/peraturan-menteri-komunikasi-dan-digital-nomor-9-tahun-2026
 - Kepmen 142/2026 and Kepmen 219/2026: https://jdih.komdigi.go.id/index.php/produk_hukum/view/id/1009/t/keputusan%2Bmenteri%2Bkomunikasi%2Bdan%2Bdigital%2Bnomor%2B142%2Btahun%2B2026 ; https://jdih.komdigi.go.id/index.php/produk_hukum/view/id/1011/t/keputusan%2Bmenteri%2Bkomunikasi%2Bdan%2Bdigital%2Bnomor%2B219%2Btahun%2B2026
