@@ -87,7 +87,7 @@ The following are release invariants, not best-effort UI behavior:
 
 1. `0 <= confirmed_balance_seconds <= 7200` at every committed transaction.
 2. Every individual grant is an integer number of seconds in `1..1800`.
-3. Offline cumulative grants and cumulative spends each stay within the lease's server-issued budgets; the MVP hard cap for each is 7200 seconds per 24-hour lease window.
+3. Offline cumulative grants stay within 7,200 seconds per lease. Cumulative spends stay within `lease_start_confirmed_balance + 7,200 seconds` (maximum 14,400 seconds). Thus the maximum unbacked spend above the opening confirmed balance is bounded at 7,200 seconds per lease.
 4. A spend is accepted only when the server-replayed ledger has enough balance at that point in the ordered event stream.
 5. No transaction is applied twice. Same idempotency key + same canonical payload is a no-op returning the original result; same key + different payload is a conflict.
 6. One account cannot hold two active or unresolved reward offline leases; all wallet writes check the persistent active_lease_id guard in a short transaction (no row lock stays open during offline time).
@@ -112,7 +112,7 @@ Never include raw recitation audio, full transcript, microphone buffers, contact
 
 ## 8. Risk statement
 
-A motivated attacker who controls/root-compromises the device may fabricate a locally eligible activity, use a device-bound key through a modified client, manipulate the local journal, or falsify event timestamps before synchronization. Offline processing cannot independently prove that an act of recitation happened. The design therefore limits how much provisional grant and spend authority one lease can carry, serializes all account wallet writes, preserves the original events, and makes suspicious settlement reviewable. It does not promise fraud-proof or tamper-proof offline rewards.
+A motivated attacker who controls/root-compromises the device may fabricate a locally eligible activity, use a device-bound key through a modified client, manipulate the local journal, or falsify event timestamps before synchronization. Offline processing cannot independently prove that an act of recitation happened. The design therefore limits provisional grants to 7,200 seconds and spend authority to the opening confirmed balance plus that quota (maximum 14,400 seconds, with at most 7,200 seconds potentially unbacked), serializes all account wallet writes, preserves the original events, and makes suspicious settlement reviewable. It does not promise fraud-proof or tamper-proof offline rewards.
 
 ## 9. References
 
