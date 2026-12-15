@@ -119,3 +119,143 @@ Batas desain usia anak dimulai dari **3 tahun**, dan produk tidak ditargetkan un
 | Penerima tugas | Pengguna yang menerima/menolak dan menyelesaikan tugas sesuai hak aksesnya. |
 | Pembeli Gift Premium | Pengguna/akun wali yang membeli masa Premium untuk diberikan kepada orang lain. |
 | Penerima Gift Premium | Pengguna yang menukarkan kode atau tautan hadiah untuk memperoleh masa Premium. |
+| Penerima Gift Premium | Pengguna yang menukarkan kode atau tautan hadiah untuk memperoleh masa Premium. |
+
+Satu orang dewasa dapat menjalankan lebih dari satu peran. Akun anak harus terhubung dengan wali dan tidak boleh menjadi cara untuk menghindari batas usia atau aturan interaksi.
+## 5. Alur utama produk
+
+Alur Mode Reguler:
+
+1. **Install aplikasi.** Pengguna memasang Quran App Blocker dari Google Play.
+2. **Pilih konteks akun.** Pengguna dewasa masuk dengan Google Sign-In. Profil anak hanya dibuat melalui alur wali yang telah diverifikasi dan menyetujui pemrosesan data yang relevan.
+3. **Age/feature gate.** Aplikasi menentukan kelompok usia dan mengaktifkan hanya fitur yang sesuai. Metode age assurance dan guardian verification harus ditetapkan melalui privacy/legal review; jangan mengumpulkan data identitas berlebihan.
+4. **Trial atau langganan.** Pengguna dewasa diperiksa kelayakannya untuk free trial 3 hari. Harga, periode, auto-renewal, dan tanggal tagihan berikutnya ditampilkan jelas dari katalog Google Play. Pembelian yang berkaitan dengan profil anak dilakukan oleh wali.
+5. **Pilih aplikasi target.** Pengguna dewasa memilih aplikasi dari katalog tiga kategori MVP: Game, Media Sosial, dan Hiburan. Aplikasi yang belum didukung tidak ditampilkan seolah-olah dapat diblokir.
+6. **Tentukan syarat pembukaan.** Pengguna memilih tilawah atau tes hafalan/tasmi', target, dan opsi yang tersedia.
+7. **Atur durasi reward.** Pengguna menentukan durasi dalam batas konfigurasi produk; satu aktivitas tidak dapat memberi lebih dari 30 menit.
+8. **Kerjakan aktivitas Al-Qur'an.** Aktivitas suara diproses on-device; membaca manual/senyap dapat memakai `SELF_CONFIRMED` bila diaktifkan.
+9. **Periksa penyelesaian.** AI memberikan status sesuai confidence yang sudah divalidasi. Status `UNCERTAIN` tidak otomatis dianggap gagal.
+10. **Berikan reward.** Grant masuk ke saldo bersama maksimum 120 menit. Jika offline dan entitlement offline masih valid, grant dicatat lokal dan dapat langsung digunakan sebagai transaksi `PENDING_SYNC`.
+11. **Sinkronisasi.** Saat online, transaksi lokal disinkronkan dan direkonsiliasi secara idempotent oleh server.
+12. **Kembali ke pembatasan.** Saldo berkurang hanya ketika salah satu aplikasi target sedang aktif di foreground. Setelah saldo habis, pembatasan diterapkan kembali sejauh mekanisme Android mendukungnya.
+
+Mode Keluarga memiliki alur yang lebih sederhana dan dibatasi: wali membuat profil anak, memilih kelompok usia, menyetujui pemrosesan data dan fitur yang diaktifkan, lalu anak menggunakan Reader/audio/pembelajaran yang diizinkan. Mode Anak tidak membuka fitur sosial, pembelian mandiri, atau seluruh kemampuan blocker secara otomatis.
+
+Pengguna tetap dapat membaca Al-Qur'an kapan saja tanpa menjadikan setiap aktivitas sebagai tugas berhadiah.
+## 6. App blocker dan kemampuan Android
+
+### 6.1 Katalog aplikasi target
+
+Pemilik produk menyetujui pendekatan katalog aplikasi yang didukung sebagai baseline V1. Produk tidak menjanjikan pemindaian atau pemilihan setiap aplikasi terpasang pada perangkat.
+
+Kategori MVP yang disetujui dan dibatasi:
+
+- **Game**;
+- **Media Sosial**;
+- **Hiburan**, termasuk layanan video/musik streaming dan aplikasi konsumsi hiburan lain yang dikurasi.
+
+Tidak ada kategori keempat di dalam cakupan blocker MVP. Kategori lain hanya dapat dipertimbangkan setelah MVP melalui perubahan ruang lingkup yang disetujui Product Owner, disertai analisis package visibility, perilaku Android, privasi, dan kebijakan toko.
+
+Katalog dapat berisi nama aplikasi, ikon, kategori, package identifier, negara/region yang relevan, versi dukungan, status kompatibilitas, dan versi katalog. Kategori merupakan metadata kurasi produk; Android tidak mengklasifikasikan seluruh package terpasang secara otomatis menjadi Game, Media Sosial, atau Hiburan. Pengguna hanya boleh memilih target yang benar-benar didukung oleh perangkat dan versi aplikasi.
+
+**Batas kebijakan:** `QUERY_ALL_PACKAGES` tidak menjadi ketergantungan baseline V1. Google Play memperlakukan inventaris aplikasi terpasang sebagai informasi pribadi/sensitif dan membatasi izin luas tersebut pada penggunaan yang memenuhi syarat. Implementasi harus mengutamakan visibilitas paket yang lebih sempit, misalnya deklarasi package yang diketahui/didukung. Pengajuan izin luas hanya dapat dipertimbangkan melalui review kebijakan terpisah dan tidak boleh diasumsikan akan disetujui. [R02]
+
+### 6.2 Platform dan pendekatan teknis
+
+- Android menjadi platform pertama.
+- Flutter digunakan untuk antarmuka, alur akun, Quran Reader, paywall, dan fitur lintas modul.
+- Kotlin digunakan untuk kemampuan Android native yang membutuhkan integrasi OS, termasuk kandidat Blocker Engine, pengelolaan izin, status layanan, dan media background.
+- **Kandidat utama proof of concept:** AccessibilityService dengan event dan aturan sempit yang secara eksplisit dipilih pengguna.
+- **Mekanisme pendukung:** UsageStatsManager untuk pemeriksaan/diagnostik penggunaan aplikasi sesuai izin pengguna.
+- Pendekatan final belum dianggap disetujui untuk produksi sebelum lolos proof of concept, uji perangkat, dan review kebijakan Google Play.
+
+AccessibilityService memiliki persyaratan deklarasi, pengungkapan yang jelas, persetujuan aktif pengguna, serta batas penggunaan. Quran App Blocker bukan alat aksesibilitas untuk disabilitas dan tidak boleh mengklaim `isAccessibilityTool=true`. Service tidak boleh menghalangi pengguna untuk menonaktifkan layanan atau menghapus aplikasi, menghindari kontrol keamanan Android, atau menjalankan tindakan otonom yang melampaui aturan yang dipahami pengguna. [R03][R04]
+
+### 6.3 Versi Android
+
+- **Rekomendasi minimum teknis awal:** Android API 24 (Android 7.0), mengikuti baseline Flutter dan plugin pembelian Google Play yang diteliti pada 13 Desember 2026. Nilai ini tetap harus diuji terhadap seluruh dependensi, Blocker Engine, dan runtime AI sebelum dikunci pada build produksi. [R05][R06]
+- **Target API untuk rilis Google Play:** API 36 atau lebih tinggi untuk aplikasi baru dan update yang dikirim mulai 31 Agustus 2026, berdasarkan persyaratan Google Play pada tanggal dokumen ini. Target API berbeda dari minimum SDK. [R01]
+- Matriks uji perangkat harus meliputi versi Android minimum, beberapa versi modern, dan variasi OEM/battery management.
+
+### 6.4 Status blocker dan pemulihan
+
+Status blocker harus mencerminkan keadaan sebenarnya:
+
+- `BLOCKING`: layanan dan izin yang diperlukan aktif, target didukung, dan aturan berjalan;
+- `OFF`: pengguna mematikan blocker atau belum mengaktifkannya;
+- `DEGRADED`: layanan/izin terganggu atau kemampuan tidak dapat dijamin;
+- `UNSUPPORTED`: target atau perangkat tidak didukung.
+
+**Fail-open policy:** ketika status tidak dapat dipastikan, layanan berhenti, izin dicabut, perangkat tidak mendukung mekanisme, Premium tidak aktif, atau validasi entitlement offline melewati batas yang ditetapkan, pembatasan dilepas dan aplikasi target kembali dapat digunakan secara normal. Aplikasi tidak boleh membuat pengguna terjebak.
+
+**Emergency Access:** tersedia kontrol Emergency / Disable Blocker yang selalu dapat diakses tanpa Premium, tanpa pembayaran, dan tanpa menyelesaikan aktivitas Al-Qur'an. Tombol ini tidak boleh dikunci atau disembunyikan.
+
+### 6.5 Katalog dan dukungan aplikasi
+
+Katalog MVP hanya berisi Game, Media Sosial, dan Hiburan. Metadata katalog untuk package yang sudah dideklarasikan dapat diperbarui dari backend. Penambahan package baru yang belum dideklarasikan harus melalui kurasi, pembaruan manifest `<queries>`, rilis aplikasi, dan regression test; pembaruan backend saja tidak cukup. Jika target tidak didukung atau status instalasinya tidak dapat dipastikan, UI harus menyatakannya dengan jelas. Katalog tidak mengunggah inventaris aplikasi lengkap pengguna ke backend.
+
+## 7. Aktivitas Al-Qur'an dan pemeriksaan AI
+
+### 7.1 Tilawah
+
+Pengguna membaca ayat atau surah dengan target yang dapat dipilih atau mengikuti pengaturan tersimpan. Mode suara dapat menggunakan engine lokal untuk mengenali posisi bacaan dan mendeteksi kesalahan dasar yang termasuk kemampuan model yang telah diuji.
+
+### 7.2 Tes hafalan / tasmi'
+
+Pengguna menyetorkan hafalan dari surah atau rentang ayat yang dipilih atau dipersiapkan sebelumnya. AI membantu memeriksa kecocokan ayat/urutan dan kesalahan hafalan dasar, seperti kata salah, terlewat, berlebih, atau bagian yang dilompati, hanya apabila kemampuan tersebut telah divalidasi.
+
+### 7.3 Membaca manual atau senyap
+
+Pengguna boleh membaca tanpa merekam suara. Mode ini menggunakan konfirmasi mandiri (`SELF_CONFIRMED`). Karena pengguna menetapkan sendiri aktivitasnya dan menyetujui model reward, konfirmasi mandiri dapat memenuhi aturan reward yang dipilih, tetapi tidak boleh diberi label `AI_VERIFIED`.
+
+### 7.4 Status hasil AI
+
+Hasil sesi disimpan dengan status yang jelas:
+
+| Status | Makna | Tindakan |
+|---|---|---|
+| `PASSED` | Kriteria aktivitas terpenuhi menurut engine dan aturan yang divalidasi. | Reward dapat diberikan. |
+| `RETRY` | Ada indikasi kesalahan yang cukup jelas atau sesi perlu diulang. | Pengguna dapat mengulang. |
+| `UNCERTAIN` | Audio, noise, model, atau alignment belum meyakinkan. | Pengguna dapat mengulang atau memilih konfirmasi mandiri bila aturan mengizinkan. |
+| `SELF_CONFIRMED` | Pengguna menyatakan telah membaca manual/senyap. | Reward dapat diberikan sesuai pilihan dan aturan yang ditampilkan. |
+
+Gangguan teknis atau hasil yang tidak pasti tidak boleh otomatis diperlakukan sebagai bacaan salah.
+
+### 7.5 Rekomendasi model AI awal
+
+Riset awal menemukan dua kandidat untuk proof of concept:
+
+| Kandidat | Temuan awal | Peran yang disarankan |
+|---|---|---|
+| **Tilawa v2 Lite** | Model sekitar 25 MB; kode MIT dan weights CC BY 4.0 dengan atribusi; fokus mengikuti bacaan dan mendeteksi kesalahan hafalan; dukungan yang dinyatakan saat ini adalah Hafs; belum menilai tajwid. | Kandidat PoC pertama karena ukuran kecil dan fokus pada hafalan/tilawah. Kinerja perangkat Android nyata harus diuji. [R11] |
+| **quran-asr-small** | Model sekitar 36 MB int8 ONNX; model card mencantumkan lisensi MIT, penggunaan offline, serta dukungan Hafs dan Warsh; hasil benchmark yang dicantumkan adalah laporan pengembang/model card. | Kandidat pembanding, terutama untuk dukungan qira'at dan integrasi ONNX. Periksa lisensi data pelatihan dan dependensi. [R12] |
+
+Pilihan produksi belum final. Ukuran file model bukan ukuran total RAM saat inferensi. Pengujian harus mengukur waktu respons, konsumsi RAM, baterai, suhu, akurasi pada ponsel kelas rendah, noise, suara pengguna nyata, serta false positive/false negative.
+
+Tilawa v2 Lite menjadi rekomendasi awal untuk PoC, bukan klaim bahwa model sudah terbukti berjalan baik pada semua ponsel. Angka akurasi yang dipublikasikan pengembang bukan sertifikasi independen. Versi V1.0 AI dibatasi pada riwayat bacaan yang didukung model (rekomendasi awal: Hafs). Dukungan riwayat lain baru ditambahkan setelah validasi tersendiri.
+
+### 7.6 Batas AI dan tata kelola
+
+- AI adalah pemeriksa otomatis untuk sesi, bukan guru, ustaz, qari, otoritas agama, atau pemberi sertifikasi.
+- AI tidak mengklaim menilai seluruh tajwid, makhraj, kualitas suara, atau seluruh ragam qira'at.
+- Audio diproses di perangkat; audio mentah, transkrip, aliran fonem, dan rekaman bacaan tidak dikirim ke backend dan tidak disimpan secara default.
+- Pemilik produk memilih AI sebagai pemeriksa sesi. Namun, sebelum rilis, model dan threshold wajib diuji terhadap dataset evaluasi yang disiapkan/ditinjau oleh orang yang kompeten dalam Al-Qur'an. Validasi ini adalah quality assurance produk, bukan pemeriksaan manual setiap sesi pengguna.
+- Model, SDK, weights, data, tokenizer, dan referensi ayat harus mempunyai catatan lisensi dan versi yang terpisah.
+
+## 8. Quran Reward — akses aplikasi target
+
+### 8.1 Jenis reward
+
+Reward hanya berupa **durasi akses ke aplikasi target**. Gift Premium bukan reward tugas sosial pada baseline MVP.
+
+### 8.2 Pengaturan reward
+
+- Pengguna menentukan durasi reward yang diperoleh dari aktivitas yang diselesaikan.
+- Satu aktivitas dapat memberikan akses kepada beberapa aplikasi target sekaligus.
+- Seluruh aplikasi target memakai satu saldo waktu reward bersama.
+- Batas grant adalah **maksimum 30 menit untuk satu aktivitas yang sah**.
+- Pengguna dapat memilih target dan durasi sesuai konfigurasi produk; aplikasi harus menjelaskan berapa reward yang akan diberikan sebelum sesi dimulai bila kapasitas saldo membatasi grant.
+
+### 8.3 Saldo waktu bersama
+
+`Reward Time Balance` menjadi satu wallet bersama untuk seluruh aplikasi target.
