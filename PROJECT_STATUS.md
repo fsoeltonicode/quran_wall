@@ -33,7 +33,7 @@
 
 ## Privacy, threat model and child safety — review branch
 
-- SEC-10 system threat model, SEC-11 privacy/data inventory and lifecycle controls, SEC-12 child safety/age assurance, SEC-13 security/privacy/child-safety test plan, and proposed ADR-0008 have been drafted on `codex/privacy-child-safety`.
+- SEC-10 system threat model, SEC-11 privacy/data inventory and lifecycle controls, SEC-12 child safety/age assurance, SEC-13 security/privacy/child-safety test plan, SEC-14 child feature risk-assessment register, and proposed ADR-0008 have been drafted on `codex/privacy-child-safety`.
 - The package is a source-based engineering design review. It is not an external security audit, legal opinion, DPIA sign-off, or evidence of regulator risk-profile determination.
 - Product Owner decision remains required for the proposed stricter child feature matrix (including social OFF under 18 for initial child launch and audio/AI/blocker/Reward OFF pending separate approval).
 - Indonesian counsel must classify the actual service/features and verify current age, child-consent, social-networking, self-assessment, report and profile-determination obligations before child access.
