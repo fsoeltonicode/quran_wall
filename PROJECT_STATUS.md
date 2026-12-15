@@ -2,7 +2,7 @@
 
 **As of:** 15 December 2026  
 **Current milestone:** Gate 0 — Android foreground-detection PoC  
-**Overall state:** Product Vision v1.1 and Technical Feasibility v1.1 are merged to main. Product Owner has approved Tilawa v3 Lite as the primary AI PoC candidate. A standalone detection-only Kotlin PoC and CI workflow have been added on branch codex/gate0-android-blocker-poc. CI/build and physical-device results are not yet confirmed.
+**Overall state:** A standalone Kotlin detection-only PoC is implemented. GitHub Actions run 49533185372 passed unit-test and debug APK assembly tasks and uploaded an APK artifact. Physical-device/OEM testing and policy assessment remain pending. Product Vision v1.1 and Technical Feasibility v1.1 are merged to main; Tilawa v3 Lite is the approved primary AI PoC candidate.
 
 ## Completed
 
@@ -11,11 +11,11 @@
 - PR #1 merged to main: documentation, ADRs, and consolidated findings register.
 - ADR-0002 updated to accept a detection-only Gate 0 PoC while keeping intervention and production approval pending.
 - Standalone Kotlin Android PoC added for one explicitly selected test package (com.android.chrome).
-- PoC disclosure/consent screen, local observation counter, exact package/event filter, four unit tests, and GitHub Actions debug-build workflow added.
+- PoC disclosure/consent screen, local observation counter, exact package/event filter, and four unit test cases added.
+- GitHub Actions workflow ran successfully: :app:testDebugUnitTest and :app:assembleDebug completed; debug APK artifact uploaded (workflow run 49533185372).
 
 ## Not yet verified or implemented
 
-- GitHub Actions unit-test and Android debug-build result for the new branch.
 - APK installation and manual test on a physical Android device.
 - Foreground detection reliability across Android versions and OEM families.
 - Service lifecycle behavior across reboot, force stop, battery restrictions, app updates, and permission revocation.
@@ -31,8 +31,8 @@
 
 ## Gate 0 — next actions
 
-1. Obtain and inspect the GitHub Actions result for the PoC branch; fix compilation/test failures if observed.
-2. Install the debug APK on physical devices with Chrome present and execute the manual test plan in docs/gate0/01-manual-device-test-plan.md.
+1. Download the debug APK artifact from [GitHub Actions run 49533185372](https://github.com/fsoeltonicode/quran_wall/actions/runs/49533185372).
+2. Install it on physical devices with Chrome present and execute the manual test plan in docs/gate0/01-manual-device-test-plan.md.
 3. Record device/OEM/version evidence for detection, disable/revoke, Home/Back/Settings, reboot, force stop, and battery behavior.
 4. Complete a written policy/privacy assessment of the actual service configuration and disclosure. The checklist is preparation only, not Google Play approval.
 5. Decide whether the detection result is reliable enough to justify a separate intervention design. Any overlay/intervention is a new sub-gate; do not add it by assumption.
