@@ -495,28 +495,46 @@ RLS harus dibuat berdasarkan ownership dan relasi data, bukan berdasarkan filter
 
 ### 10.2 Sinkronisasi offline-first dan Quran Reward ledger
 
-Product Vision v1.1 memutuskan reward offline boleh diberikan dan dipakai selama entitlement Premium offline masih valid. Untuk Android, **Kotlin-owned native state store** menjadi satu-satunya writer lokal untuk blocker/reward state, offline lease, provisional reward state, append-only reward journal, dan transactional reward outbox. **Room 3.0 adalah kandidat implementasi**, bukan keputusan final sampai compatibility spike terhadap minSdk, KSP, coroutines, migration, backup/recovery, dan test tooling lulus.
+Product Vision v1.1 tetap menjadi otoritas aturan produk: satu saldo bersama maksimum 7.200 detik, grant maksimum 1.800 detik per aktivitas, reward tidak kedaluwarsa, Premium offline cache maksimum 24 jam, dan satu perangkat aktif offline per akun.
 
-Flutter tidak boleh memiliki wallet/timer/lease table kedua atau menulis native reward state. Flutter mengirim command dan membaca status/projection melalui Pigeon. Store Flutter/Dart terpisah boleh digunakan untuk domain reader (cache, bookmark, posisi baca, preferensi), tetapi tidak untuk reward/blocker state. Server tetap menjadi otoritas accepted reward ledger dan purchase entitlement.
+Untuk Android, **Kotlin-owned native state store** menjadi satu-satunya writer lokal untuk blocker/reward state, offline lease, provisional reward projection, append-only journal, dan transactional outbox. **Room 3.0 masih kandidat implementasi**, pending compatibility spike. Flutter tidak boleh mempunyai wallet/timer/lease table kedua; Flutter hanya mengirim command dan membaca projection melalui Pigeon. Store Flutter terpisah hanya untuk domain reader.
 
-**Arsitektur transaksi:**
+**Sumber kebenaran dan status:**
+- PostgreSQL server ledger adalah satu-satunya otoritas saldo `CONFIRMED`. Client balance, balance_after, revision, dan timestamp lokal tidak pernah menjadi dasar mutasi server.
+- Saldo lokal hasil perhitungan event pending hanya projection untuk perangkat yang memegang lease. Event `PENDING_SYNC` belum menjadi saldo server dan harus ditampilkan sebagai pending.
+- Premium entitlement dan Quran Reward adalah ledger/state machine terpisah. Lease Reward tidak memperpanjang Premium dan kedaluwarsa lease tidak menghapus reward yang sudah confirmed.
 
-1. Server menerbitkan offline lease bertanda tangan yang terikat pada akun dan satu instalasi/perangkat. Lease berlaku maksimum 24 jam, memuat batas/revision wallet dan identifier unik.
-2. Client memverifikasi lease secara lokal sebelum menjalankan blocker/reward offline.
-3. Grant dan pemakaian reward dicatat sebagai event append-only pada local ledger; setiap event memiliki `event_id`, `idempotency_key`, `device_id`, `wallet_revision`, `event_type`, `duration_seconds`, `created_monotonic`, `boot_session_id`, `lease_id`, dan metadata minimal.
-4. Event lokal berstatus `PENDING_SYNC` sampai server menerima dan merekonsiliasinya. Event tidak boleh di-overwrite oleh last-write-wins.
-5. Ketika online, client mengirim event melalui outbox. Server memvalidasi lease, device binding, urutan/revision, uniqueness, cap wallet 120 menit, max grant 30 menit/aktivitas, valid activity result reference, dan bukti entitlement.
-6. Server mengembalikan ledger revision/status hasil rekonsiliasi. Event yang sama tidak boleh menambah/mengurangi saldo dua kali.
-7. Satu akun hanya memiliki satu perangkat aktif offline untuk wallet pada MVP. Lease baru untuk perangkat kedua memerlukan sinkronisasi/pelepasan lease perangkat pertama atau lease lama berakhir. Ini pembatasan teknis MVP untuk menghindari double-spend.
-8. Jika lease/entitlement melewati 24 jam, blocker wajib fail-open. Pending event dan saldo lokal dipertahankan untuk rekonsiliasi; jangan membuat perangkat terus menahan aplikasi target ketika entitlement tidak dapat diverifikasi.
+**Batas lease dan liability yang disetujui Product Owner pada 15 Desember 2026:**
+1. Lease ditandatangani server, terikat ke account, instalasi/device, device public-key ID, wallet revision/balance saat diterbitkan, nonce, policy/model allowlist, dan settlement deadline.
+2. Lease berlaku maksimum 86.400 detik dan berakhir lebih awal jika Premium offline entitlement berakhir. Tidak ada perpanjangan oleh client.
+3. Setiap lease membatasi gross grant offline maksimum 7.200 detik. Batas spend ditetapkan saat issue sebesar saldo confirmed awal + 7.200 detik (maksimum 14.400 detik). Dengan demikian pengguna dapat memakai saldo awal lalu memakai reward offline yang baru diperoleh; jika semua provisional grant kemudian ditolak, potensi spend di atas saldo confirmed awal tetap maksimum 7.200 detik. Tiap grant tetap maksimum 1.800 detik; wallet tetap maksimum 7.200 detik.
+4. Quota tersebut adalah batas otoritas provisional per lease, bukan saldo baru, bukan reward expiry, dan bukan perubahan aturan earning online. Reservation adalah persistent account-level wallet-write guard (misalnya active_lease_id), **bukan** debit awal dari saldo pengguna. Guard disimpan/dihapus dalam transaksi DB singkat; jangan menahan row lock PostgreSQL selama 24 jam lease.
+5. Hanya boleh ada satu lease aktif atau belum diselesaikan per akun. Selama lease active/unresolved, mutasi wallet online/perangkat lain ditolak agar snapshot awal tidak berubah. Lease issuance dibatasi satu jendela rolling 24 jam; early close/settlement tidak mereset jendela/quota.
+6. Lease yang berakhir memiliki settlement grace 72 jam. Grace hanya untuk mengirim dan menyelesaikan jurnal lama; tidak memberi hak grant/spend baru. Angka quota dan grace adalah rekomendasi teknis yang harus disetujui Product Owner sebelum coding.
 
-**Aturan waktu:** durasi foreground diukur memakai monotonic clock, bukan wall clock. Setelah reboot, monotonic clock reset; client harus menutup sesi aktif secara konservatif berdasarkan `boot_session_id` dan status lease. Jangan menebak durasi dari jam perangkat yang dapat diubah.
+**Event, integritas, dan transaksi:**
+- Local append, projection update, dan outbox insert dilakukan dalam satu transaksi DB Kotlin. Jurnal append-only; tidak ada last-write-wins.
+- Event memuat event_id, idempotency_key, lease_id, device_id, sequence kontigu, GRANT/SPEND, durasi integer, activity/session ID, policy/model version, boot marker, elapsedRealtime, previous hash, canonical event hash dan device signature.
+- Sama key + payload sama menghasilkan hasil lama tanpa mutasi ulang; key sama dengan payload berbeda, sequence bentrok, signature salah, atau hash chain rusak menjadi conflict/security incident.
+- Server derives account ID dari Auth subject, memverifikasi lease/device/signature, lalu mengunci wallet-control row lebih dahulu lalu lease row dengan urutan yang selalu sama, memeriksa active_lease_id, dan mengandalkan persistent guard untuk menolak wallet writes lain. Row lock hanya hidup selama transaksi DB singkat. Dalam satu PostgreSQL transaction server memeriksa uniqueness, urutan, budget, eligibility, dan saldo replay; menyisipkan ledger event; memperbarui projection/revision; dan memajukan sequence cursor.
+- Server tidak menerima client-calculated balance dan tidak melakukan pola client read → calculate → write. Unique constraints + row lock menjadi backstop idempotency dan concurrency.
+- Spend hanya diterima bila saldo hasil replay pada sequence itu mencukupi. Jika spend lokal bergantung pada grant provisional yang kemudian ditolak, catat `UNBACKED_SPEND`; jangan membuat saldo negatif atau diam-diam mengambil reward confirmed di masa mendatang. Buat risk/support review.
+- Ledger server immutable. Koreksi saldo memakai adjustment/reversal baru yang merujuk event asal, dengan actor, reason, timestamp dan audit record; jangan UPDATE/DELETE sejarah.
 
-**Multi-window:** saldo hanya dikonsumsi satu kali selama setidaknya satu target app aktif, bukan berulang per aplikasi atau per window.
+**Grant eligibility dan trust boundary:**
+- `SELF_CONFIRMED` adalah user-attestation untuk jalur manual/senyap yang diaktifkan secara eksplisit; tidak boleh disebut AI_VERIFIED.
+- `UNCERTAIN`, `RETRY`, technical error, unfinished session, unsupported policy/model/qira'at tidak memberi grant.
+- Belum ada model AI yang approved untuk produksi. Grant berbasis AI tetap disabled sampai Gate AI menyetujui model, version, kalibrasi, scope qira'at, dan device benchmark yang tepat.
+- Android Keystore, device signature, Play Integrity, monotonic clock dan hash chain adalah sinyal binding/integritas/risiko, bukan bukti tilawah terjadi atau log lokal jujur.
+- Reward sync hanya mengirim metadata minimal; raw audio dan transcript tidak disertakan.
 
-**Status yang terpisah:** status AI/aktivitas (`PASSED`, `RETRY`, `UNCERTAIN`, `SELF_CONFIRMED`) tidak sama dengan status ledger (`PENDING_SYNC`, `CONFIRMED`, `REJECTED`).
+**Reboot, lost device, dan settlement:**
+- Ukur interval foreground dengan SystemClock.elapsedRealtime() dalam boot yang sama; jangan gunakan wall clock sebagai security timer.
+- Jika boot marker berubah/hilang atau continuity waktu tidak pasti, hentikan offline grant/spend, fail-open, dan pertahankan event pra-reboot untuk sync dalam grace.
+- Report lost/compromised menandai lease REVOKED_PENDING dan menahan event yang belum diselesaikan untuk review; server tidak dapat mengklaim revocation langsung menghentikan device offline. Reservation dan blokir second lease berlangsung sampai lease expiry + grace.
+- Jika jurnal lengkap tidak tiba pada settlement deadline, tandai ORPHANED_CLOSED; pertahankan confirmed balance, lepaskan lock, dan tolak upload berikutnya dari lease itu. Event lokal yang hilang bersama perangkat tidak dapat dipulihkan atau dikreditkan.
 
-**Konflik dan anomali:** jika server menolak event setelah rekonsiliasi, server memperbarui wallet revision dan mencatat anomali untuk ditinjau; aplikasi harus memberi status yang jelas dan tidak menghapus data lokal tanpa audit. Aturan koreksi saldo dan penanganan abuse ditentukan dalam SRS sebelum produksi.
+**Rincian normatif:** [ADR-0007](../decisions/ADR-0007-offline-reward-security-settlement.md), [threat model](../security/00-reward-offline-threat-model.md), [transaction contract](../security/01-offline-reward-transaction-contract.md), dan [security test plan](../security/02-reward-settlement-test-plan.md). Design proposal masih menunggu sign-off Product Owner; implementation/production tetap NO-GO sampai test gate lulus.
 
 | Domain/data | Pemilik store lokal | Aturan sinkronisasi awal |
 |---|---|---|
@@ -728,9 +746,9 @@ Tilawa v2 Lite dari Product Vision v1.0 tidak lagi menjadi kandidat aktif setela
 
 **Tujuan:** memastikan satu aktivitas yang sah dapat memberi reward dengan benar dan timer hanya berkurang ketika target app sedang digunakan.
 
-**Aktivitas:** implementasi baseline Reward Time Balance bersama dengan cap 120 menit, maksimum grant 30 menit, tidak kedaluwarsa, offline grant/use, local append-only ledger, `PENDING_SYNC`, server-issued device-bound offline lease 24 jam, one active offline device/account, idempotent grant, anti-replay, foreground detection, pause/resume, multi-window single decrement, reboot recovery, Emergency Access, fail-open, and server reconciliation. Pengukuran waktu harus menggunakan sumber waktu monotonic untuk durasi sesi; perubahan jam perangkat tidak boleh menambah atau mengurangi reward. Pada multi-window, saldo hanya dikurangi satu kali selama sedikitnya satu target app aktif, bukan dikurangi ganda per target.
+**Aktivitas:** implementasikan model bounded lease/ledger sesuai ADR-0007 yang telah disetujui PO: grant offline maksimum 120 menit per lease dan spend budget sebesar saldo confirmed saat lease issue + grant quota (maksimum 240 menit), lease maksimum 24 jam dan tidak melewati Premium expiry, satu lease aktif/unresolved per akun, wallet write lock, settlement grace 72 jam, ordered append-only event journal/outbox, canonical signature/hash chain, idempotency, row-lock concurrency, unbacked-spend handling, lost-device/orphan recovery, reboot fail-open, foreground timer, multi-window single decrement, Emergency Access dan server reconciliation. Uji seluruh kasus pada security test plan; quota/grace disetujui PO; final wording/interaksi pending/rejected/review tetap harus disepakati sebelum UI release. Data audio/transcript tidak boleh masuk reward outbox.
 
-**Output:** reward ledger specification, test suite, dan blocker integration report.
+**Output:** reward ledger specification dan security test plan (disiapkan dalam dokumen Gate 4), implementasi backend/mobile, laporan property/RLS/replay/concurrency/lost-device test, physical-device report, serta sign-off PO. Dokumen desain saja tidak menutup Gate 4.
 
 ### Gate 5 — Social and Gift
 
@@ -952,29 +970,25 @@ Telaah menggunakan delapan lensa disiplin: Android platform engineering; Google 
 - Package visibility tetap allowlist/katalog terkurasi. Hindari QUERY_ALL_PACKAGES. Jangan menganggap query intent MAIN/LAUNCHER sebagai jalan pintas yang pasti sesuai kebijakan untuk inventaris hampir seluruh launcher app; lakukan policy review terhadap setiap deklarasi <queries> yang luas.
 - Status BLOCKING/OFF/DEGRADED/UNSUPPORTED dan fail-open tetap wajib. Uji foreground switch, recent apps, deep links, notifications, split screen, PiP, OEM lifecycle, permission revocation, crash, force-stop, reboot, dan overlay safety.
 
-### 19.4 Quran Reward offline — syarat desain yang wajib dipenuhi
+### 19.4 Quran Reward offline — rancangan keamanan lengkap (parameter disetujui Product Owner)
 
-Keputusan produk tidak berubah: saldo bersama maksimal 7.200 detik, grant maksimal 1.800 detik per aktivitas, saldo tidak kedaluwarsa, lease entitlement offline maksimal 24 jam, dan satu perangkat aktif offline per akun. Lease expiry bukan reward expiry.
+Keputusan produk tetap: saldo bersama maksimum 7.200 detik, grant maksimum 1.800 detik per aktivitas, reward tidak kedaluwarsa, lease/entitlement offline maksimum 24 jam, dan satu perangkat aktif offline per akun. Lease expiry bukan reward expiry.
 
-**Pembaruan penting:** device-bound key/signature atau keystore hanya memberi bukti penggunaan key pada device; itu tidak membuktikan bahwa tilawah benar-benar dilakukan, bahwa local log jujur, bahwa client tidak dimodifikasi, atau bahwa event terjadi sebelum lease habis. Play Integrity/attestation hanya sinyal risiko, bukan bukti aktivitas agama.
+**Model authority:** PostgreSQL server ledger adalah satu-satunya otoritas saldo confirmed. Kotlin adalah single local writer. Flutter hanya command/read projection melalui Pigeon. Pending local entries bukan saldo server. Premium entitlement terpisah dari Reward wallet.
 
-Desain sebelum implementasi harus mencakup:
-- append-only server ledger dan local pending journal/outbox;
-- idempotency key per event, device ID, lease ID, client sequence, policy/model version, dan unique constraints untuk replay protection;
-- transaksi server atomik (RPC/PostgreSQL function) dengan row lock atau kontrol concurrency yang ekuivalen; jangan memakai pola client read-balance → calculate → write-balance;
-- alokasi/reservasi hak belanja offline yang eksplisit dan batas liability per lease. Jangan mengizinkan device kedua memperoleh lease selama lease lama masih aktif atau unresolved;
-- settlement untuk grant dan spend yang terjadi offline, penanganan event out-of-order/duplikat/ditolak, serta kebijakan koreksi yang tidak menghapus riwayat pending secara diam-diam;
-- lost-device/orphaned-lease procedure: bagaimana server memperlakukan saldo yang belum direkonsiliasi sebelum mengizinkan perangkat baru, termasuk batas waktu, support recovery, dan penanganan fairness/fraud;
-- monotonic timer + boot-session recovery. Setelah reboot tanpa waktu tepercaya, jangan memperpanjang lease atau menganggap timer tetap valid; gunakan conservative recovery/fail-open.
+**Batas liability proposal:** per lease maksimum 7.200 detik gross offline grant dan spend budget sebesar saldo confirmed awal + 7.200 detik (maksimum 14.400 detik); wallet cap tetap 7.200 detik dan setiap grant maksimum 1.800 detik. Lease <= 24 jam dan tidak boleh melewati Premium offline expiry; satu lease active/unresolved per account; tidak ada mutasi wallet dari device lain selama unresolved; satu lease issuance window per rolling 24 jam walaupun lease ditutup lebih awal; settlement grace 72 jam setelah expiry. Reservation adalah persistent active_lease_id pada wallet-control row, bukan row lock PostgreSQL yang ditahan selama 24 jam dan bukan debit saldo di muka. Setiap transaksi mutasi singkat (online/offline/admin) mengunci wallet-control row, memeriksa active_lease_id, lalu mengunci lease row dengan urutan konsisten; flag dihapus saat settlement/orphan closure. Quota grant, formula spend, dan settlement grace 72 jam telah disetujui Product Owner pada 15 Desember 2026.
 
-**Gate:** offline spending belum boleh masuk production implementation sampai Product Owner menyetujui model reserved-spend/liability dan seluruh skenario lost-device, replay, double-spend, expired lease, reboot, serta server rejection lulus test. Jika belum, implementasikan online-only grant/spend terlebih dahulu tanpa mengubah keputusan saldo/expiry produk secara diam-diam.
+**Transaksi:** append-only journal + outbox; event ID/idempotency key unik; sequence kontigu dan hash chain; canonical payload signature; server-side auth/device/lease validation; PostgreSQL transaction mengunci wallet-control row lalu lease row dalam transaksi singkat, memeriksa persistent active_lease_id, replay event berurutan, cek budget/eligibility/cap, tulis ledger immutable dan projection/revision sekaligus. Same key+payload returns original result; same key with changed payload is conflict. Jangan memakai client read-calculate-write atau last-write-wins.
 
-Invarian domain:
-- 0 ≤ balance ≤ 7.200 detik;
-- tiap grant ≤ 1.800 detik;
-- balance = accepted grants − accepted spends + approved adjustments;
-- premium entitlement terpisah dari reward wallet;
-- pending transaction bukan transaksi server-confirmed.
+**Grant dan spend:** activity status terpisah dari ledger status. SELF_CONFIRMED dicatat sebagai user attestation, bukan AI verification. UNCERTAIN/RETRY/ERROR/unsupported/unfinalized activity tidak memberi grant. AI grant production disabled sampai model/policy gate disetujui. Spend hanya diterima jika replay balance mencukupi. Spend yang tidak lagi ditopang grant provisional ditolak sebagai UNBACKED_SPEND dan ditinjau; saldo tidak boleh negatif dan confirmed reward tidak boleh diam-diam dikurangi.
+
+**Recovery dan trust:** wall clock tidak dipercaya untuk lease/timer; gunakan elapsedRealtime within boot. Reboot/uncertain continuity menghentikan offline grant/spend dan fail-open sambil mempertahankan jurnal lama. Lost/compromised device menahan settlement, tidak memberi second lease sampai expiry + 72 jam; event yang belum settled di-hold untuk review. Tidak ada klaim signature/attestation/Play Integrity membuktikan tilawah terjadi. Audio dan transcript tidak ikut sync.
+
+**Backend security:** simpan wallet/ledger/lease/event/device/risk tables dalam private schema. Client tidak mendapat direct INSERT/UPDATE/DELETE. Authenticated server path derives account from verified Auth subject; internal atomic DB write function tidak dapat dipanggil anon/authenticated. RLS dan GRANT diverifikasi terpisah; prefer SECURITY INVOKER; jika SECURITY DEFINER diperlukan gunakan empty search_path, schema-qualified objects, restricted EXECUTE, explicit owner checks. service_role/secret tidak pernah ada di app.
+
+**Dokumen rinci:** [ADR-0007](../decisions/ADR-0007-offline-reward-security-settlement.md), [threat model](../security/00-reward-offline-threat-model.md), [transaction contract](../security/01-offline-reward-transaction-contract.md), [security test plan](../security/02-reward-settlement-test-plan.md).
+
+**Gerbang:** parameter kebijakan quota/grace telah disetujui Product Owner; final wording/interaksi pending/rejected/review tetap perlu disepakati. Offline spending masih NO-GO production sampai migrations, server functions, RLS/grants, property/concurrency/replay tests, lost-device/reboot/late-sync tests dan physical-device verification lulus.
 
 ### 19.5 Supabase dan data security
 

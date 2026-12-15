@@ -15,6 +15,7 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 - [x] Product Vision v1.1 and Technical Feasibility v1.1 established as current baselines.
 - [x] Product Owner approved Tilawa v3 Lite as the primary AI PoC candidate.
 - [x] ADR-0001 through ADR-0006 and Consolidated Findings Register merged to main.
+- [x] Offline Reward security model (ADR-0007, threat model, lease/settlement contract and test plan) prepared and policy parameters approved by Product Owner on 15 December 2026; implementation/testing remains pending.
 - [x] Standalone Kotlin Gate 0 detection-only PoC added.
 - [x] GitHub Actions workflow added for PoC unit tests and debug APK build.
 - [x] PoC unit-test task and debug APK build completed in GitHub Actions.
@@ -55,7 +56,7 @@ The [Gate 0 GitHub Actions workflow](.github/workflows/android-blocker-poc.yml) 
 - **AI:** on-device/offline remains PoC-only. Product Vision v1.1 records the Product Owner decision: Tilawa v3 Lite is the primary PoC candidate, Golden Quran Tasmee Engine is the Android-native comparator, and Abdou quran-asr-small is the ASR baseline. No production model is selected.
 - **Safety:** fail-open and Emergency Access remain core principles. AccessibilityService is not considered production-approved until the relevant proof-of-concept and policy gates pass.
 
-The detailed requirements, exceptions, and release gates are defined in the two baseline documents; this summary does not override them.
+The detailed requirements, exceptions, and release gates are defined in the two baseline documents; this summary does not override them. The proposed Gate 4 security model is indexed in [docs/security](docs/README.md#gate-4--quran-reward-offline-security-and-transactions). Policy parameters are approved, but the mobile wallet, Supabase schema/RPCs, and offline spending have not been implemented or approved for production.
 
 ## Collaboration model
 
