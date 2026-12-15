@@ -29,12 +29,12 @@ The MVP lease applies these independent hard limits:
 | Reward wallet balance at all times | 7,200 seconds |
 | One eligible activity grant | 1,800 seconds |
 | Cumulative provisional offline grants per lease | 7,200 seconds |
-| Cumulative provisional offline spends per lease | 7,200 seconds |
+| Cumulative provisional offline spends per lease | Lease-start confirmed balance + 7,200 seconds; at most 14,400 seconds |
 | Reward offline lease duration | 86,400 seconds maximum |
 | Premium offline entitlement cache | 86,400 seconds maximum |
 | Late settlement grace | 72 hours after lease expiry |
 
-The lease grant and spend budgets are gross cumulative quotas: a spend does not replenish grant budget and a grant does not replenish spend budget. They are security limits, not Reward expiry, cash value, or a global online earning limit. Unused minutes remain subject to the 7,200-second wallet cap and do not expire.
+The offline grant budget is a gross cumulative quota of 7,200 seconds. The spend budget is fixed at lease issue as `lease_start_confirmed_balance + 7,200 seconds` (maximum 14,400 seconds). This lets a user spend the confirmed opening balance and then spend up to one additional wallet-cap worth of offline grants. If every provisional grant is later rejected, the maximum spend beyond the opening confirmed balance is still bounded at 7,200 seconds. These are security limits, not Reward expiry, cash value, or a global online earning limit. Unused minutes remain subject to the 7,200-second wallet cap and do not expire.
 
 A single account may have only one active or unresolved offline Reward lease. All wallet writes from other devices are blocked while that lease is active or unresolved by a persistent active_lease_id guard on the wallet-control row. The guard is checked/set/cleared in short transactions; no database row lock is kept open for the offline lease. At most one lease issuance window is allowed per rolling 24 hours; early close or successful early sync does not reset the lease's offline budgets or issuance window.
 
@@ -92,8 +92,8 @@ A single account may have only one active or unresolved offline Reward lease. Al
 ## Consequences
 
 Positive:
-- Offline spend/grant remains available within explicit, auditable limits.
-- Maximum provisional grant and spend budgets are explicit and cannot reset by event retries or early sync.
+- Offline spend/grant remains available within explicit, auditable limits; spend authority covers the opening confirmed balance plus one wallet-cap worth of provisional offline grants.
+- The provisional grant budget and spend budget are explicit and cannot reset by event retries or early sync; maximum unbacked exposure above the opening confirmed balance is one wallet-cap worth (7,200 seconds).
 - Cross-device double-spend is addressed by one lease and a wallet write lock.
 - Server settlement has deterministic, testable ordering and compensating corrections.
 - Lost-device exposure is finite and the recovery rule is predictable.
