@@ -10,7 +10,7 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 ## Project status
 
 <details>
-<summary>Current milestone: M0 — Baseline and working agreement</summary>
+<summary>Current milestone: M0 — Baseline, research revalidation, and working agreement</summary>
 
 - [x] Product Vision v1.0 documented.
 - [x] Technical Feasibility v1.0 retained as historical baseline; v1.1 research revalidation documented.
