@@ -36,7 +36,7 @@
 - [System threat model](security/10-system-threat-model.md) — 25 end-to-end threats, trust boundaries, STRIDE coverage, mandatory invariants and feature release gates.
 - [Privacy data inventory and lifecycle controls](security/11-privacy-data-inventory-and-controls.md) — purpose and data classification, data flow, processor register, access matrix, provisional retention/deletion, DSR and incident response.
 - [Child safety and age assurance](security/12-child-safety-and-age-assurance.md) — current Indonesian legal framework, age/account rules, feature-by-age proposal, guardian verification and safeguarding operations.
-- [Security, privacy and child-safety test plan](security/13-security-privacy-child-safety-test-plan.md) — 61 planned privacy, child, backend and Android security scenarios; not yet executed.
+- [Security, privacy and child-safety test plan](security/13-security-privacy-child-safety-test-plan.md) — 61 planned privacy, child, backend and Android security scenarios; not yet executed.\n- [Child feature risk-assessment register](security/14-child-feature-risk-assessment-register.md) — feature-by-feature self-assessment worksheet for the official child-risk process; not submitted or approved.
 
 ## Architecture Decision Records
 
