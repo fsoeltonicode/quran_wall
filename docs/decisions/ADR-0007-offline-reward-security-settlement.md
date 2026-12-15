@@ -36,7 +36,7 @@ The MVP lease applies these independent hard limits:
 
 The lease grant and spend budgets are gross cumulative quotas: a spend does not replenish grant budget and a grant does not replenish spend budget. They are security limits, not Reward expiry, cash value, or a global online earning limit. Unused minutes remain subject to the 7,200-second wallet cap and do not expire.
 
-A single account may have only one active or unresolved offline Reward lease. All wallet writes from other devices are blocked while that lease is active or unresolved. At most one lease issuance window is allowed per rolling 24 hours; early close or successful early sync does not reset the lease's offline budgets or issuance window.
+A single account may have only one active or unresolved offline Reward lease. All wallet writes from other devices are blocked while that lease is active or unresolved by a persistent active_lease_id guard on the wallet-control row. The guard is checked/set/cleared in short transactions; no database row lock is kept open for the offline lease. At most one lease issuance window is allowed per rolling 24 hours; early close or successful early sync does not reset the lease's offline budgets or issuance window.
 
 ### 3. Lease issue and time-bound authority
 
@@ -69,7 +69,7 @@ A single account may have only one active or unresolved offline Reward lease. Al
 - Use `SystemClock.elapsedRealtime()` for within-boot interval measurement. Wall clock is display metadata, not a security timer.
 - A changed or unavailable boot marker, inconsistent elapsed time or uncertain lease status terminates further offline Reward operations and triggers fail-open. Pre-reboot pending events remain available for sync within the settlement grace.
 - When a device is reported lost/compromised, mark its lease `REVOKED_PENDING`, revoke account sessions, and move it to `HELD_REVIEW`; hold all not-yet-settled events from that lease rather than automatically accepting them. The server cannot independently prove whether they were created before or after the loss/compromise report. Keep the reservation and block a second lease until the original expiry + 72-hour grace. This explicitly accounts for the fact that offline revocation is not instantaneous.
-- A journal received within the grace undergoes normal signature, sequence, hash-chain and policy validation; because the lease was reported lost/compromised, no event is automatically accepted and an authorized reviewer must explicitly resolve held outcomes. If no complete valid journal is received by the fixed deadline, mark the lease `ORPHANED_CLOSED`, release the reservation, preserve the last confirmed wallet balance, and reject all later events from that lease.
+- A journal received within the grace undergoes normal signature, sequence, hash-chain and policy validation; because the lease was reported lost/compromised, no event is automatically accepted and an authorized reviewer must explicitly resolve held outcomes. If no complete valid journal or required review decision is received by the fixed deadline, mark the lease `ORPHANED_CLOSED`, close unresolved events without credit while preserving audit/appeal references, release the reservation, preserve the last confirmed wallet balance, and reject all later events from that lease.
 - Unsynced events lost with the device/key cannot be reconstructed. The app must disclose this before uninstall/device transfer and show pending state until settlement.
 
 ### 7. Supabase privilege model
