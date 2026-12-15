@@ -107,7 +107,7 @@ Definitions:
 - `REVOKED_PENDING`: user reports a lost device or account/session is revoked. The server cannot remotely erase authority already cached offline; keep the full exposure reservation until expiry + grace, and move all not-yet-settled events to `HELD_REVIEW`.
 - `HELD_REVIEW`: a structural integrity conflict or loss/compromise report suspends automatic settlement. Events remain immutable and wallet writes stay guarded until an authorized review decision or deadline closure.
 - `SETTLED`: all received events have a terminal accepted/rejected/review-resolved disposition; clear active_lease_id and release the reservation so normal wallet writes can resume.
-- `ORPHANED_CLOSED`: no valid journal arrived by the settlement deadline. Unreceived local events remain unconfirmed and can never be credited later. Preserve confirmed wallet state and an audit record.
+- `ORPHANED_CLOSED`: the complete journal or a required review decision did not arrive by the settlement deadline. Already accepted ledger entries remain; received but unresolved events are closed without credit and retain an audit/dispute reference; unreceived local events remain unconfirmed and can never be credited later. Preserve confirmed wallet state and an audit record.
   
 A closed early lease can clear active_lease_id after complete settlement, but the same account cannot receive another offline lease until the lease's original 24-hour issuance window has elapsed. This prevents quick close/reissue from resetting offline budgets.
 
@@ -221,11 +221,11 @@ Stable reason codes include:
 2. Because the lost device may remain offline, revocation is not represented as an immediate remote kill switch. Keep its maximum 7,200-second grant and 7,200-second spend reservations until the original lease expiry plus 72 hours.
 3. No replacement offline lease and no other device wallet writes are allowed while the old lease is unresolved. Read-only status can still show the last confirmed balance.
 4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; every un-settled event stays held until an authorized reviewer records a resolution. Events cannot extend lease authority.
-5. At the fixed settlement deadline, if no complete valid journal is available, mark the lease `ORPHANED_CLOSED`, release the reservation, preserve the server-confirmed wallet balance, and permanently reject later events from that lease.
+5. At the fixed settlement deadline, if no complete valid journal or required review decision is available, mark the lease `ORPHANED_CLOSED`, close all unresolved events without credit (preserving immutable event and appeal references), release the reservation, preserve the server-confirmed wallet balance, and permanently reject later events from that lease. A later support-approved adjustment is a new ledger row, never a reopening of the lease.
 6. A reinstall/new device uses a new installation ID and key. It never inherits the old lease or pending local journal.
 7. Inform users before device transfer/uninstall that pending local transactions are not server-confirmed and may be unrecoverable if the device/key is lost.
 
-The 72-hour grace is a proposed operational settlement window requiring Product Owner approval; it is not a reward expiry and not an extension of offline spending authority.
+The 72-hour grace is a proposed operational settlement window requiring Product Owner approval; it is not a reward expiry and not an extension of offline spending authority. If a lost/compromised lease remains under review at the deadline, unresolved events close without credit; the user may pursue a separately audited support adjustment, but the lease itself never reopens.
 
 ## 11. Reboot and time rules
 
@@ -253,14 +253,19 @@ Names are logical contracts, not a migration. Actual naming and indexes must be 
 
 ### 12.2 Privileges and execution path
 
-- Keep wallet, lease, event and ledger tables in a non-exposed schema.
-- Mobile client receives no INSERT/UPDATE/DELETE on any ledger, wallet, lease or settlement table.
-- Read access is limited to the authenticated owner's summary/projection, preferably through a narrowly scoped `SECURITY INVOKER` read function/view with explicit owner predicate.
-- Online and offline writes pass through the authenticated Edge Function/API. It derives the user from the verified Supabase session, verifies device/lease proof and calls one atomic database operation.
-- Internal write RPC is not executable by `anon` or `authenticated`; it is only reachable from the trusted server path. Do not expose a generic "adjust balance" RPC.
-- Use `SECURITY INVOKER` by default. If a `SECURITY DEFINER` function is necessary, set `search_path = ''`, schema-qualify every object, revoke EXECUTE from `PUBLIC`, `anon` and `authenticated`, and grant only to the intended server role. Verify function owner and grants in migration tests.
-- RLS is defense in depth; GRANTs independently control table/function reachability. `TO authenticated` without `auth.uid() = owner_id` is not ownership authorization.
-- Never use user-editable `user_metadata` for ownership, Premium, guardian or risk authorization.
+| Principal | Direct wallet/ledger/lease writes | Read path | Internal settlement function |
+|---|---|---|---|
+| `anon` | Denied | Denied | EXECUTE revoked |
+| `authenticated` mobile user | Denied | Owner-scoped summary/projection only | EXECUTE revoked |
+| Edge Function backend | Server-only, after validating caller session and deriving owner from verified Auth subject | Server-side | Allowed through a narrowly granted backend role/function privilege |
+| Database operator | No routine edits | Audited support/admin path only | Restricted operational role; manual correction is a separate audited adjustment |
+
+- Keep wallet, lease, event and ledger tables in a non-exposed schema; enable RLS on every table as defense-in-depth even where there are no client policies. Do not grant Data API access to `anon` or `authenticated`.
+- Mobile client receives no SELECT/INSERT/UPDATE/DELETE on internal tables. A separate summary projection/read function exposes only the authenticated owner's minimal values and enforces `auth.uid() = owner_id` (or equivalent server-verified ownership predicate).
+- Online and offline writes pass through the authenticated Edge Function/API. It validates the Supabase user session (not merely decoded JWT text), derives account ID from the verified subject, verifies device/lease proof, and calls one atomic database operation. Never trust a body-supplied `account_id` or editable `user_metadata` for authorization.
+- Internal write RPC is not executable by `PUBLIC`, `anon` or `authenticated`; grant EXECUTE only to the intended server-side role. Do not expose a generic "adjust balance" RPC. The Edge Function secret/service credential must never be shipped to the mobile app.
+- Prefer `SECURITY INVOKER`. If a narrowly scoped `SECURITY DEFINER` function is necessary, set `search_path = ''`, schema-qualify every object, validate all caller/owner arguments explicitly, revoke EXECUTE from `PUBLIC`, `anon` and `authenticated`, and grant only to the intended server role. Verify function owner and grants in migration tests.
+- RLS and SQL GRANT are distinct and must be tested separately. A `TO authenticated` policy without `auth.uid() = owner_id` is not ownership authorization. Views must not accidentally bypass RLS; use owner-scoped, security-invoker semantics where supported.
 - Store server-only credentials in Supabase Edge Function secrets; never in Flutter assets, APK, Git history or logs.
 
 Supabase documentation: [Database Functions](https://supabase.com/docs/guides/database/functions), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
