@@ -308,7 +308,7 @@ Seluruh angka di atas adalah laporan pengembang dan **belum direproduksi secara 
 4. Model melakukan speech/recitation recognition dan menghasilkan urutan token/kata/posisi sesuai kemampuan model.
 5. Adapter membandingkan hasil terhadap referensi teks dan aturan validasi untuk mendeteksi mismatch dasar.
 6. Confidence dan jenis mismatch dipetakan menjadi `PASSED`, `RETRY`, atau `UNCERTAIN`.
-7. Hasil sesi difinalisasi satu kali; event idempotent dikirim ke Reward Engine.
+7. Hasil sesi difinalisasi satu kali sebagai activity result dengan provenance/model version dan status confidence. Reward Engine menerapkan aturan eligibility, cap, lease, dan ledger yang disetujui; output model mentah bukan bukti final aktivitas dan tidak otomatis memberi reward.
 8. Jalur membaca manual/senyap ditandai `SELF_CONFIRMED`, tidak boleh dilabel ulang menjadi `AI_VERIFIED`.
 
 ### 6.4 Kriteria PoC AI
@@ -497,8 +497,6 @@ RLS harus dibuat berdasarkan ownership dan relasi data, bukan berdasarkan filter
 Product Vision v1.0 memutuskan reward offline boleh diberikan dan dipakai selama entitlement Premium offline masih valid. Untuk Android, **Kotlin-owned native state store** menjadi satu-satunya writer lokal untuk blocker/reward state, offline lease, provisional reward state, append-only reward journal, dan transactional reward outbox. **Room 3.0 adalah kandidat implementasi**, bukan keputusan final sampai compatibility spike terhadap minSdk, KSP, coroutines, migration, backup/recovery, dan test tooling lulus.
 
 Flutter tidak boleh memiliki wallet/timer/lease table kedua atau menulis native reward state. Flutter mengirim command dan membaca status/projection melalui Pigeon. Store Flutter/Dart terpisah boleh digunakan untuk domain reader (cache, bookmark, posisi baca, preferensi), tetapi tidak untuk reward/blocker state. Server tetap menjadi otoritas accepted reward ledger dan purchase entitlement.
-
-**Arsitektur transaksi:**
 
 **Arsitektur transaksi:**
 
@@ -862,8 +860,8 @@ Sumber resmi dan sumber pengembang diperiksa ulang untuk revisi ini pada **15 De
 | R08 | [Flutter — Architectural overview](https://docs.flutter.dev/resources/architectural-overview) | Integrasi Flutter dengan native Android. |
 | R09 | [Flutter — Architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations) | Pemisahan UI/data, repository pattern, dan struktur aplikasi. |
 | R10 | [Android Developers — Background activity launch restrictions](https://developer.android.com/guide/components/activities/secure-bal) | Pembatasan meluncurkan Activity dari background. |
-| R11 | [Tilawa — Tilawa v2 technical overview](https://tilawa.dev/blog/tilawa-v2) | Ukuran Lite, kemampuan, laporan benchmark pengembang, status performa ponsel, dan lisensi code/weights. |
-| R12 | [Hugging Face — quran-asr-small model card](https://huggingface.co/Abdou/quran-asr-small) | Ukuran model, ONNX, dukungan Hafs/Warsh yang dilaporkan, benchmark dan lisensi model. |
+| R11 | [Tilawa — Tilawa v2 technical overview](https://tilawa.dev/blog/tilawa-v2) | Referensi historis dari baseline v1.0; bukan kandidat PoC aktif pada v1.1. |
+| R12 | [Hugging Face — quran-asr-small model card](https://huggingface.co/Abdou/quran-asr-small) | Referensi awal dari baseline v1.0; detail kandidat ASR yang direvalidasi dan dipakai aktif ada pada R44. |
 | R13 | [Tanzil — Text License](https://tanzil.net/docs/Text_License) | Ketentuan penggunaan teks, atribusi, tautan sumber, dan larangan perubahan teks. |
 | R14 | [AlQuran.cloud — Terms & Conditions](https://alquran.cloud/terms-and-conditions) | Ketentuan teks/terjemahan/recitation dan hak reciter untuk penggunaan komersial. |
 | R15 | [Google Play Billing Library — Release notes](https://developer.android.com/google/play/billing/release-notes) | Rilis Billing Library 9.2.1 pada 8 Desember 2026. |
