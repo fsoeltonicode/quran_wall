@@ -216,7 +216,7 @@ Stable reason codes include:
 1. User reports device lost or account compromise; server revokes account sessions and marks the lease `REVOKED_PENDING`. All not-yet-settled events from that lease are held for review rather than automatically accepted, because the server cannot independently prove whether they were created before or after the loss/compromise report.
 2. Because the lost device may remain offline, revocation is not represented as an immediate remote kill switch. Keep its maximum 7,200-second grant and 7,200-second spend reservations until the original lease expiry plus 72 hours.
 3. No replacement offline lease and no other device wallet writes are allowed while the old lease is unresolved. Read-only status can still show the last confirmed balance.
-4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; events cannot extend lease authority.
+4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; every un-settled event stays held until manual review is recorded. Events cannot extend lease authority.
 5. At the fixed settlement deadline, if no complete valid journal is available, mark the lease `ORPHANED_CLOSED`, release the reservation, preserve the server-confirmed wallet balance, and permanently reject later events from that lease.
 6. A reinstall/new device uses a new installation ID and key. It never inherits the old lease or pending local journal.
 7. Inform users before device transfer/uninstall that pending local transactions are not server-confirmed and may be unrecoverable if the device/key is lost.
