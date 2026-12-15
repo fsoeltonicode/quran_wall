@@ -25,6 +25,12 @@
 - [Intervention design options](gate0/04-intervention-design-options.md) — overlay vs reminder/background launch, safety invariants, state machine and separate Stage 2 gates.
 - [Standalone Kotlin PoC](../poc/android-blocker/README.md) — one-package foreground detection test, no blocking or overlay.
 
+## Gate 4 — Quran Reward offline security and transactions
+
+- [Offline Reward threat model](security/00-reward-offline-threat-model.md) — assets, trust boundaries, abuse cases, risk controls and residual risks.
+- [Offline lease, ledger and settlement contract](security/01-offline-reward-transaction-contract.md) — lease quotas, idempotency, ordered settlement, lost-device recovery, server authority and API/data contracts.
+- [Reward settlement security test plan](security/02-reward-settlement-test-plan.md) — unit/property, concurrency, RLS, replay, reboot, late-sync and device acceptance scenarios; tests are not yet run.
+
 ## Architecture Decision Records
 
 - [ADR-0001 — Flutter–Kotlin boundary](decisions/ADR-0001-flutter-kotlin-boundary.md)
@@ -33,6 +39,7 @@
 - [ADR-0004 — Quran AI model evaluation](decisions/ADR-0004-quran-ai-model-evaluation.md)
 - [ADR-0005 — Child and social release gates](decisions/ADR-0005-child-social-release-gates.md)
 - [ADR-0006 — Supabase security baseline](decisions/ADR-0006-supabase-security-baseline.md)
+- [ADR-0007 — Bounded offline Reward authority and atomic settlement](decisions/ADR-0007-offline-reward-security-settlement.md) — complete proposal pending Product Owner approval.
 
 ## Working method
 
