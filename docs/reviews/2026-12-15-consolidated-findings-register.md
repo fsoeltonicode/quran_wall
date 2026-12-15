@@ -54,9 +54,9 @@ The principal weaknesses are unresolved feasibility and policy gates, several co
 
 **Impact:** Engineering may implement an obsolete shortlist, compare different models inconsistently, or rely on conflicting documentation.
 
-**Disposition in consistency update:** Resolved at documentation level. Product Vision v1.0's Tilawa v2 Lite initial-candidate priority is retained; Technical Feasibility v1.1 and ADR-0004 now add Tilawa v3 Lite and Golden Quran Tasmee Engine as candidates for comparison, while quran-asr-small remains an ASR comparator. Replacing the v2 priority requires explicit Product Owner approval. README and the research report have been aligned.
+**Disposition in consistency update:** Resolved at documentation level and superseded by a Product Owner decision. Product Vision v1.1 selects Tilawa v3 Lite as the primary PoC candidate, Golden Quran Tasmee Engine as the Android-native comparator, and Abdou quran-asr-small as ASR/transcription baseline only. Tilawa v2 Lite is no longer the active PoC priority. Technical Feasibility v1.1, ADR-0004, README, and the research report are aligned.
 
-**Remaining gate:** one consistent benchmark protocol and Product Owner decision if the original v2 priority is to be changed. No production model is selected.
+**Remaining gate:** run the approved benchmark protocol, validate licensing, and complete Quran-domain/device review. The production model remains unselected.
 
 ### F-03 — Local data ownership between Flutter and Kotlin is not fully reconciled
 
@@ -320,7 +320,7 @@ The principal weaknesses are unresolved feasibility and policy gates, several co
 
 ### Before PR #1 is treated as an approved technical baseline
 
-1. **F-02:** reconcile the AI shortlist everywhere.
+1. **F-02:** execute the approved Tilawa v3 PoC benchmark and close any remaining model-evaluation evidence gaps.
 2. **F-03:** resolve the local persistence ownership map.
 3. **F-06:** clarify that under-16 social gating is an interim conservative control pending legal classification.
 4. **F-15:** remove active-section contradictions and establish statuses.
