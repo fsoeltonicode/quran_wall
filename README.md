@@ -10,18 +10,19 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 ## Project status
 
 <details>
-<summary>Current milestone: M0 — Baseline, research revalidation, and working agreement</summary>
+<summary>Current milestone: Gate 0 — Android foreground-detection PoC</summary>
 
-- [x] Product Vision v1.0 documented.
-- [x] Technical Feasibility v1.0 retained as historical baseline; v1.1 research revalidation documented.
-- [x] Product/technical baseline aligned and version labels reset for this repository.
-- [x] AI coding-agent instructions and collaboration workflow documented.
-- [ ] Flutter application scaffold created.
-- [ ] Android CI checks enabled.
-- [ ] APK build and downloadable GitHub Actions artifacts enabled.
-- [ ] Android blocker and AI proof-of-concept gates completed.
+- [x] Product Vision v1.1 and Technical Feasibility v1.1 established as current baselines.
+- [x] Product Owner approved Tilawa v3 Lite as the primary AI PoC candidate.
+- [x] ADR-0001 through ADR-0006 and Consolidated Findings Register merged to main.
+- [x] Standalone Kotlin Gate 0 detection-only PoC added.
+- [x] GitHub Actions workflow added for PoC unit tests and debug APK build.
+- [ ] PoC CI/build result inspected.
+- [ ] PoC installed and tested on physical Android/OEM devices.
+- [ ] AccessibilityService policy/privacy assessment and Gate 0 decision completed.
+- [ ] Flutter product application scaffold and its separate CI pipeline created.
 
-**Important:** this repository currently contains the approved project baseline and working agreements. It does not yet contain the Flutter application source. CI/CD APK workflows will be added with the application scaffold so that every workflow is executable and testable.
+**Important:** the repository contains a standalone Gate 0 Android detector PoC, not the integrated Quran Wall application. The PoC observes only one explicitly declared test package and does not block apps. The Flutter product application source and its own CI/APK pipeline have not yet been created.
 
 </details>
 
@@ -36,6 +37,12 @@ The Markdown files in this repository are the canonical source for planning, pro
 | 01 — Technical Feasibility v1.1 | [Open](docs/baseline/01-technical-feasibility-v1.1.md) |
 
 Start with [the documentation index](docs/README.md), [the independent research revalidation](docs/reviews/2026-12-15-independent-research-review.md), and [the AI coding instructions](AGENTS.md). Product Vision v1.0 and Technical Feasibility v1.0 are retained as historical baselines.
+
+## Gate 0 — Android PoC
+
+The [standalone PoC](poc/android-blocker/README.md) and [Gate 0 design](docs/gate0/00-android-blocker-design.md) are in progress. This is a detection-only test for one package; it does not block, close, overlay, or interfere with another app. Physical-device tests and policy assessment are still pending. See the [manual test plan](docs/gate0/01-manual-device-test-plan.md) and [Google Play preparation checklist](docs/gate0/02-google-play-policy-review-checklist.md).
+
+The [Gate 0 GitHub Actions workflow](.github/workflows/android-blocker-poc.yml) is separate from the future Flutter application build pipeline.
 
 ## Product direction at a glance
 
@@ -65,7 +72,7 @@ Read [AGENTS.md](AGENTS.md) and [the Vibe Coding Protocol](docs/workflow/VIBE_CO
 
 The planned GitHub Actions pipeline will run formatting, static analysis, tests, and Android builds on pull requests and mainline updates. Test APKs will be published as downloadable workflow artifacts. Release builds will use protected GitHub Actions secrets for signing; signing keys and service-role credentials must never be committed to this repository.
 
-The workflow is intentionally not installed yet because the Flutter project scaffold does not exist. The next engineering milestone is to create the Flutter/Android project structure and then add a working CI workflow against real build targets.
+A dedicated workflow now builds/tests the isolated Gate 0 PoC. The Flutter product application workflow is still pending because the integrated Flutter/Android project scaffold does not exist yet.
 
 ## Repository conventions
 
