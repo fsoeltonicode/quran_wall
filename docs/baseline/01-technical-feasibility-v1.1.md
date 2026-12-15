@@ -4,12 +4,12 @@
 **Versi dokumen:** 1.1  
 **Tanggal:** 15 Desember 2026  
 **Status:** Revisi Technical Feasibility v1.1 — revalidasi riset dan pembaruan gerbang teknis  
-**Dokumen induk:** `docs/baseline/00-product-vision-v1.0.md`  
+**Dokumen induk:** `docs/baseline/00-product-vision-v1.1.md`  
 **Pemilik keputusan:** Product Owner Quran App Blocker  
 **Sifat dokumen:** Analisis kelayakan, rekomendasi teknis, risiko, dan rencana pembuktian
 
 > **Penting — cara membaca keputusan**  
-> Dokumen ini menurunkan Product Vision v1.0 menjadi kelayakan teknis, kontrak domain, risiko, dan bukti implementasi. Status **Baseline** berarti keputusan produk yang tidak diubah oleh revisi ini; **Rekomendasi** berarti pendekatan yang disarankan; **Perlu PoC** berarti harus dibuktikan; dan **Gerbang kebijakan** berarti wajib ditinjau terhadap ketentuan platform/regulasi. Revisi v1.1 mengintegrasikan revalidasi sumber primer per 15 Desember 2026. Bagian yang dipertahankan dari v1.0 tetap menjadi riwayat; apabila ada pertentangan teknis, ketentuan dalam §19 dan ADR terkait yang berlaku. Revisi ini tidak mengubah product scope, pricing, atau reward limits.
+> Dokumen ini menurunkan Product Vision v1.1 menjadi kelayakan teknis, kontrak domain, risiko, dan bukti implementasi. Status **Baseline** berarti keputusan produk yang tidak diubah oleh revisi ini; **Rekomendasi** berarti pendekatan yang disarankan; **Perlu PoC** berarti harus dibuktikan; dan **Gerbang kebijakan** berarti wajib ditinjau terhadap ketentuan platform/regulasi. Revisi v1.1 mengintegrasikan revalidasi sumber primer per 15 Desember 2026. Bagian yang dipertahankan dari v1.0 tetap menjadi riwayat; apabila ada pertentangan teknis, ketentuan dalam §19 dan ADR terkait yang berlaku. Revisi ini tidak mengubah product scope, pricing, atau reward limits.
 
 ---
 
@@ -38,7 +38,7 @@ Seluruh analisis harus konsisten dengan `00 — Product Vision v1.0`, terutama:
 - Katalog aplikasi target MVP hanya mencakup tiga kategori: **Game, Media Sosial, dan Hiburan**. Tidak ada kategori keempat dalam MVP; kategori tambahan memerlukan change control. Pemilihan target memakai katalog aplikasi yang didukung dan tidak bergantung pada `QUERY_ALL_PACKAGES`.
 - AccessibilityService sebagai kandidat yang harus diuji, bukan keputusan produksi final; UsageStatsManager sebagai pendukung/diagnostik.
 - Fail-open dan Emergency Access sebagai prinsip keselamatan wajib.
-- AI tilawah/tasmi' berjalan on-device/offline. Product Vision v1.0 menetapkan Tilawa v2 Lite sebagai kandidat PoC awal dan quran-asr-small sebagai pembanding. Revalidasi teknis v1.1 memperluas pool evaluasi dengan Tilawa v3 Lite dan Golden Quran Tasmee Engine; perluasan ini belum mengganti prioritas produk v1.0 tanpa persetujuan Product Owner. Peran dan batas kandidat dijelaskan di §6.2 dan §19.6.
+- AI tilawah/tasmi' berjalan on-device/offline. Product Vision v1.1 menetapkan Tilawa v3 Lite sebagai kandidat utama PoC; Golden Quran Tasmee Engine menjadi comparator Android-native dan Abdou quran-asr-small menjadi ASR/transcription baseline saja. Tilawa v2 Lite dari Product Vision v1.0 tidak lagi menjadi kandidat aktif. Tidak ada model yang dipilih untuk produksi. Peran dan batas kandidat dijelaskan di §6.2 dan §19.6.
 - Quran Reader, progres, bookmark, audio, dan konten offline.
 - Google Play Billing langsung untuk trial/Premium/Gift pada Android.
 - Supabase sebagai backend; Google Sign-In; sinkronisasi sejak awal.
@@ -283,23 +283,22 @@ Jalur manual/senyap tetap tersedia dengan status `SELF_CONFIRMED`. AI `UNCERTAIN
 
 ### 6.2 Kandidat model dan status shortlist evaluasi
 
-**Baseline produk dan perluasan teknis harus dibedakan.** Product Vision v1.0 menetapkan Tilawa v2 Lite sebagai kandidat PoC awal dan quran-asr-small sebagai pembanding. Revalidasi v1.1 menambahkan Tilawa v3 Lite dan Golden Quran Tasmee Engine ke pool evaluasi teknis. Penambahan kandidat tidak otomatis mengganti keputusan awal Product Vision; Product Owner harus menyetujui perubahan prioritas PoC sebelum implementasi mengikuti kandidat pengganti. Belum ada model yang dipilih untuk produksi.
+**Keputusan Product Owner pada Product Vision v1.1:** Tilawa v3 Lite menjadi kandidat utama PoC. Golden Quran Tasmee Engine menjadi comparator Android-native dan Abdou quran-asr-small menjadi ASR/transcription baseline saja. Tilawa v2 Lite adalah kandidat pada Product Vision v1.0 yang telah digantikan untuk prioritas PoC aktif. Keputusan ini menetapkan prioritas pengujian, bukan persetujuan model produksi.
 
 | Kandidat | Status terhadap baseline dan peran evaluasi | Hasil publik yang dilaporkan (klaim pengembang/model card) | Lisensi dan batas utama |
 |---|---|---|---|
-| **Tilawa v2 Lite** | Kandidat awal yang tercantum dalam Product Vision v1.0; dipertahankan sebagai baseline pembanding sampai Product Owner menyetujui perubahan. | Sumber pengembang menyebut ukuran sekitar 24,7–25 MB, evaluasi 191 rekaman recitation, serta kemampuan mengikuti bacaan dan mendeteksi kata salah/terlewat/berlebih atau lompatan bagian. Kinerja ponsel belum dibuktikan secara independen. | Kode MIT; weights CC BY 4.0 dengan atribusi. Fokus hafalan/recitation tracking, bukan penilaian tajwid. Scope yang dinyatakan adalah Hafs. Perlu verifikasi status pemeliharaan, ketersediaan weights, dan compatibility sebelum PoC. [R11] |
-| **Tilawa v3 Lite** | Kandidat tambahan/replacement candidate untuk recitation tracking dan mismatch hafalan dasar; tidak otomatis menggantikan baseline v2. | Model card menyebut ukuran Lite sekitar 24,87 MB (Full 68,11 MB), 388 held-out learner clips, precision 98,3%, recall 82,9%, phone PER 16,06%, dan qdat-bench PER 2,68%. | Kode SDK MIT; weights v3 CC BY 4.0 dengan atribusi. Scope Hafs; suara anak belum dievaluasi; hadr cepat di luar cakupan yang dilaporkan. Package, runtime, dan performa pada perangkat Android target harus diuji. [R41][R42] |
-| **Golden Quran Tasmee Engine** | Kandidat tambahan sebagai comparator Android-native untuk pencocokan bacaan; evaluasi C11/JNI, ABI, maintenance, dan integrasi menjadi bagian PoC. | Repository melaporkan weights sekitar 24,6 MB dan engine sekitar 0,1 MB; PER 0,92% studio, 1,04% pada noisy three-ayah, 3,31% ordinary-user recordings; 78,3% planted word mistakes caught dan 2,0% correct recitations memiliki minimal satu marked word. | Kode Unlicense; weights CC BY-SA 4.0. MODEL_LICENSE menyatakan penggunaan app gratis/berbayar diperbolehkan dengan attribution dan training-data credits; weights yang diubah/retrained tetap CC BY-SA 4.0. Aset token/span turunan Tanzil memiliki kewajiban CC BY 3.0 terpisah. Scope Hafs; keterbatasan tajwid dan suara anak masih perlu dievaluasi; periksa NOTICE dan provenance. [R43] |
-| **Abdou quran-asr-small** | ASR/transcription comparator yang tercantum dalam Product Vision v1.0; dipertahankan untuk baseline recognition, bukan sebagai tajwid grader. | Model card menyebut 33M parameter, sekitar 36 MB int8 ONNX, overall WER/CER 4,49/2,17 dan phone-subset WER/CER 10,45/2,84. | Model card mencantumkan MIT; dataset pelatihan, reference text, dan dependencies memiliki ketentuan tersendiri yang harus diperiksa. ASR transcription/ayah matching bukan penilaian tajwid atau bukti reward. [R12][R44] |
+| **Tilawa v3 Lite** | Kandidat utama PoC yang disetujui Product Owner untuk recitation tracking dan mismatch hafalan dasar. | Model card menyebut ukuran Lite sekitar 24,87 MB (Full 68,11 MB), 388 held-out learner clips, precision 98,3%, recall 82,9%, phone PER 16,06%, dan qdat-bench PER 2,68%. | Kode SDK MIT; weights v3 CC BY 4.0 dengan atribusi. Scope Hafs; suara anak belum dievaluasi; hadr cepat di luar cakupan yang dilaporkan. Package, runtime, dan performa pada perangkat Android target harus diuji. [R41][R42] |
+| **Golden Quran Tasmee Engine** | Comparator Android-native untuk pencocokan bacaan; evaluasi C11/JNI, ABI, maintenance, dan integrasi menjadi bagian PoC. | Repository melaporkan weights sekitar 24,6 MB dan engine sekitar 0,1 MB; PER 0,92% studio, 1,04% pada noisy three-ayah, 3,31% ordinary-user recordings; 78,3% planted word mistakes caught dan 2,0% correct recitations memiliki minimal satu marked word. | Kode Unlicense; weights CC BY-SA 4.0. MODEL_LICENSE menyatakan penggunaan app gratis/berbayar diperbolehkan dengan attribution dan training-data credits; weights yang diubah/retrained tetap CC BY-SA 4.0. Aset token/span turunan Tanzil memiliki kewajiban CC BY 3.0 terpisah. Scope Hafs; keterbatasan tajwid dan suara anak masih perlu dievaluasi; periksa NOTICE dan provenance. [R43] |
+| **Abdou quran-asr-small** | ASR/transcription baseline saja; bukan tajwid grader, full recitation scorer, atau reward verifier. | Model card menyebut 33M parameter, sekitar 36 MB int8 ONNX, overall WER/CER 4,49/2,17 dan phone-subset WER/CER 10,45/2,84. | Model card mencantumkan MIT; dataset pelatihan, reference text, dan dependencies memiliki ketentuan tersendiri yang harus diperiksa. ASR transcription/ayah matching bukan penilaian tajwid atau bukti reward. [R12][R44] |
 
 Seluruh angka di atas adalah laporan pengembang dan **belum direproduksi secara independen oleh Quran Wall**. Dataset, label, normalisasi, tugas, dan skema scoring berbeda; angka PER/WER/CER tidak dapat dibandingkan langsung sebagai satu ranking. Candidate role hanya menentukan apa yang diuji, bukan keputusan adopsi.
 
 **Aturan keputusan:**
-1. Verifikasi terlebih dahulu status, ketersediaan, maintenance, license, dan compatibility Tilawa v2 Lite sebagai kandidat baseline Product Vision.
-2. Uji Tilawa v3 Lite sebagai alternatif/successor candidate untuk recitation tracking/mismatch sesuai scope yang dilaporkan.
-3. Uji Golden Quran sebagai implementasi Android-native pembanding, dengan pemeriksaan khusus pada JNI, ABI, maintenance, provenance, dan kewajiban CC BY-SA.
-4. quran-asr-small digunakan sebagai ASR baseline saja; jangan menyimpulkan kemampuan tajwid atau reward verification dari WER/CER.
-5. Product Owner menyetujui kandidat mana yang diteruskan menjadi fokus PoC setelah hasil screening dan benchmark tersedia. Tidak ada kandidat yang boleh ditetapkan sebagai model produksi sebelum benchmark bersama, pemeriksaan lisensi, dan domain review lulus.
+1. Uji Tilawa v3 Lite terlebih dahulu sebagai kandidat utama PoC sesuai persetujuan Product Owner, termasuk status release, hashes, license, runtime, dan compatibility.
+2. Uji Golden Quran Tasmee Engine sebagai comparator Android-native; evaluasi integrasi C11/JNI, ABI, maintenance, provenance, dan kewajiban CC BY-SA.
+3. Uji Abdou quran-asr-small sebagai ASR/transcription baseline saja; jangan menyimpulkan kemampuan tajwid atau reward verification dari WER/CER.
+4. Gunakan satu protokol benchmark buta yang sama sejauh tugas memungkinkan; metrik recognition dan mismatch harus dianalisis terpisah dan tidak digabung menjadi satu ranking lintas tugas.
+5. Tidak ada kandidat yang boleh ditetapkan sebagai model produksi sebelum benchmark independen bersama, pemeriksaan lisensi seluruh komponen, validasi domain, dan profiling perangkat lulus.
 6. Anak, qira'at/riwayah yang tidak tercakup, serta tempo/kondisi di luar evaluasi harus ditandai unsupported/uncertain; jangan mengekstrapolasi hasil model.
 
 ### 6.3 Rekomendasi pipeline AI
@@ -691,17 +690,18 @@ A country is not enabled until all mandatory legal, platform, billing, content, 
 
 ### Gate 1 — AI feasibility
 
-**Tujuan:** menilai baseline model yang sudah tercantum di Product Vision dan kandidat tambahan hasil revalidasi v1.1, tanpa mengandalkan benchmark vendor semata atau membandingkan metrik dari tugas/korpus yang berbeda.
+**Tujuan:** mengevaluasi kandidat utama yang telah disetujui Product Owner dan pembandingnya, tanpa mengandalkan benchmark vendor semata atau membandingkan metrik dari tugas/korpus berbeda.
 
-**Pool evaluasi:**
-- Tilawa v2 Lite: baseline kandidat PoC Product Vision v1.0; lakukan screening status/maintenance/availability dan kompatibilitas lebih dahulu.
-- Tilawa v3 Lite: kandidat alternatif/successor untuk recitation tracking/mismatch hafalan dasar.
-- Golden Quran Tasmee Engine: comparator Android-native, termasuk uji C11/JNI, ABI, maintenance, dan kewajiban lisensi.
-- Abdou quran-asr-small: comparator ASR/transcription sesuai Product Vision; bukan tajwid grader atau reward verifier.
+**Pool dan peran PoC:**
+- Tilawa v3 Lite: kandidat utama PoC untuk recitation tracking/mismatch hafalan dasar.
+- Golden Quran Tasmee Engine: comparator Android-native, termasuk uji integrasi C11/JNI, ABI, maintenance, dan kewajiban lisensi.
+- Abdou quran-asr-small: ASR/transcription baseline saja; bukan tajweed grader atau reward verifier.
+
+Tilawa v2 Lite dari Product Vision v1.0 tidak lagi menjadi kandidat aktif setelah keputusan Product Owner pada Product Vision v1.1.
 
 **Aktivitas:** tetapkan benchmark blind speaker-disjoint dengan label yang ditinjau reviewer Quran yang kompeten; lakukan split dan contamination check; ukur quality, false-positive/false-negative, uncertainty/calibration, performa perangkat Android, dan lisensi per komponen. Pisahkan hasil dewasa dan anak; jangan memakai suara anak tanpa data, persetujuan, dan review khusus.
 
-**Output:** laporan screening dan benchmark per kandidat/per tugas, per-device performance, error analysis, batas dukungan yang eksplisit, SBOM/license register, serta rekomendasi kandidat PoC yang diteruskan. Jika rekomendasi mengganti prioritas Tilawa v2 Lite di Product Vision, minta persetujuan Product Owner dan catat keputusan tersebut.
+**Output:** laporan screening dan benchmark per kandidat/per tugas, per-device performance, error analysis, batas dukungan yang eksplisit, SBOM/license register, dan rekomendasi apakah kandidat dilanjutkan atau dihentikan.
 
 **Gate:** tidak ada model produksi yang dipilih dari hasil benchmark publik saja. Hasil AI tetap advisory dan tidak otomatis membuktikan aktivitas/reward.
 
@@ -756,7 +756,7 @@ A country is not enabled until all mandatory legal, platform, billing, content, 
 | Android target API | API 36+ untuk Google Play submission saat dokumen dibuat | Ketentuan distribusi; cek ulang sebelum release |
 | App catalog | MVP Game, Media Sosial, Hiburan; curated package catalog; package baru perlu manifest + release; no QUERY_ALL_PACKAGES | Baseline Product Vision v1.0 |
 | Blocker detection | AccessibilityService candidate only after policy review; UsageStats for support/diagnostics | PoC kritis |
-| AI candidate pool | Tilawa v2 Lite (Product Vision baseline), Tilawa v3 Lite (alternative), Golden Quran Tasmee Engine (Android-native comparator), Abdou quran-asr-small (ASR comparator only) | Comparative PoC pool; Product Owner approval required before replacing v2 priority; no production model selected |
+| AI candidate pool | Tilawa v3 Lite (primary PoC), Golden Quran Tasmee Engine (Android-native comparator), Abdou quran-asr-small (ASR/transcription baseline only) | Product Owner decision recorded in Product Vision v1.1; no production model selected |
 | AI runtime | Runtime/ABI ditentukan melalui compatibility and device benchmark per candidate; model anak memerlukan evaluasi dan consent terpisah | Perlu benchmark |
 | Reader text | Tanzil Uthmani candidate with exact attribution and immutable text | Rekomendasi |
 | Native blocker/reward store | Kotlin-owned single-writer store; Room 3.0 candidate after compatibility spike; Flutter accesses projection/commands via Pigeon | Architecture recommendation; engine not yet selected |
@@ -982,16 +982,15 @@ Invarian domain:
 - service_role/secret key tidak pernah berada di aplikasi Flutter, file config publik, atau log client.
 - Jangan menggunakan user_metadata yang dapat diedit pengguna untuk klaim otorisasi. Autorisasi ownership, age/guardian, dan role harus menggunakan sumber server yang tepercaya dan strategi token-refresh yang jelas.
 
-### 19.6 Pembaruan pool evaluasi AI
+### 19.6 Pool evaluasi AI yang disetujui Product Owner
 
-Product Vision v1.0 tetap menetapkan Tilawa v2 Lite sebagai kandidat PoC awal dan quran-asr-small sebagai pembanding. Revalidasi v1.1 menambahkan Tilawa v3 Lite dan Golden Quran Tasmee Engine ke pool evaluasi teknis. **Perluasan pool ini tidak otomatis mengganti prioritas v2**; perubahan tersebut memerlukan persetujuan Product Owner. Tidak ada model yang dipilih untuk produksi.
+Product Vision v1.1 menetapkan **Tilawa v3 Lite sebagai kandidat utama PoC on-device**. Golden Quran Tasmee Engine menjadi comparator Android-native; Abdou quran-asr-small menjadi ASR/transcription baseline saja. Tilawa v2 Lite adalah kandidat pada Product Vision v1.0 yang telah digantikan dan tidak lagi menjadi instruksi PoC aktif. Tidak ada model yang dipilih untuk produksi.
 
-| Kandidat | Status/peran evaluasi | Hasil publik yang dilaporkan | Lisensi/risiko utama |
+| Kandidat | Peran PoC | Hasil publik yang dilaporkan | Lisensi/risiko utama |
 |---|---|---|---|
-| **Tilawa v2 Lite** | Baseline PoC dari Product Vision v1.0; screen current availability, maintenance, and compatibility first | Sumber pengembang menyebut ukuran sekitar 24,7–25 MB dan evaluasi 191 rekaman recitation; fokus mengikuti bacaan dan mendeteksi kesalahan dasar. | Kode MIT; weights CC BY 4.0 dengan atribusi. Hafs; bukan penilai tajwid. Performa pada perangkat Android perlu dibuktikan ulang. |
-| **Tilawa v3 Lite** | Alternatif/successor candidate untuk recitation tracking dan mismatch hafalan dasar; bukan replacement otomatis | Model card menyebut 24,87 MB Lite, 68,11 MB Full; 388 held-out learner clips; Lite reported precision 98,3%, recall 82,9%; phone PER 16,06%; qdat-bench PER 2,68%. Angka ini adalah hasil pengembang/model card. | Code MIT; v3 weights CC BY 4.0 dengan atribusi. Hafs; suara anak belum dievaluasi; hadr cepat di luar cakupan; native/Flutter package perlu diuji pada Android target. Pronunciation mode bersifat opt-in dan tidak menggantikan penilaian guru. |
-| **Golden Quran Tasmee Engine** | Kandidat tambahan sebagai comparator Android-native; benchmark bake-off terbatas | Repo menyebut model 24,6 MB, engine C11/JNI sekitar 0,1 MB, 0,92% studio PER, 1,04% pada noise/three-ayah, dan 3,31% ordinary user recordings. Test benchmark melaporkan 78,3% planted mistakes caught dan 2,0% correct recitations dengan minimal satu marked word. Seluruh angka merupakan laporan pengembang. | Code Unlicense; weights CC BY-SA 4.0. Model license menyatakan boleh digunakan pada app gratis/berbayar dengan attribution dan training-data credits; weights yang diubah/retrained tetap CC BY-SA 4.0. tokens.txt/word_spans berasal dari Tanzil CC BY 3.0. Tetap tinjau NOTICE dan maturity. Hafs only; anak lebih sulit; heavy/light ra/lam, qalqalah dan panjang madd tertentu belum dinilai. |
-| **Abdou quran-asr-small** | ASR comparator dari Product Vision v1.0; transcription baseline, bukan standalone tajweed/memorization grader | Model card menyebut 33M parameter, ~36 MB int8 ONNX, overall WER/CER 4,49/2,17 dan phone subset WER/CER 10,45/2,84. | Model card mencantumkan MIT; training datasets memiliki terms tersendiri yang wajib diperiksa. ASR transcription/ayah matching tidak sama dengan penilaian tajwid atau bukti sahnya aktivitas. |
+| **Tilawa v3 Lite** | Kandidat utama untuk uji hafalan/recitation tracking | Model card menyebut 24,87 MB Lite, 68,11 MB Full; 388 held-out learner clips; Lite reported precision 98,3%, recall 82,9%; phone PER 16,06%; qdat-bench PER 2,68%. Angka ini adalah hasil pengembang/model card. | Code MIT; v3 weights CC BY 4.0 dengan atribusi. Hafs; suara anak belum dievaluasi; hadr cepat di luar cakupan; native/Flutter package perlu diuji pada Android target. Pronunciation mode bersifat opt-in dan tidak menggantikan penilaian guru. |
+| **Golden Quran Tasmee Engine** | Comparator Android-native; benchmark bake-off terbatas | Repo menyebut model 24,6 MB, engine C11/JNI sekitar 0,1 MB, 0,92% studio PER, 1,04% pada noise/three-ayah, dan 3,31% ordinary user recordings. Test benchmark melaporkan 78,3% planted mistakes caught dan 2,0% correct recitations dengan minimal satu marked word. Seluruh angka merupakan laporan pengembang. | Code Unlicense; weights CC BY-SA 4.0. Model license menyatakan boleh digunakan pada app gratis/berbayar dengan attribution dan training-data credits; weights yang diubah/retrained tetap CC BY-SA 4.0. tokens.txt/word_spans berasal dari Tanzil CC BY 3.0. Tetap tinjau NOTICE dan maturity. Hafs only; anak lebih sulit; heavy/light ra/lam, qalqalah dan panjang madd tertentu belum dinilai. |
+| **Abdou quran-asr-small** | ASR baseline pembanding, bukan standalone tajweed/memorization grader | Model card menyebut 33M parameter, ~36 MB int8 ONNX, overall WER/CER 4,49/2,17 dan phone subset WER/CER 10,45/2,84. | Model card mencantumkan MIT; training datasets memiliki terms tersendiri yang wajib diperiksa. ASR transcription/ayah matching tidak sama dengan penilaian tajwid atau bukti sahnya aktivitas. |
 
 Model card dan benchmark adalah laporan pihak pengembang. Angka antar-model tidak comparable tanpa korpus, normalisasi, split, label, qira'at, dan scoring protocol yang sama. Lakukan blind speaker-disjoint evaluation, cek contamination/data leakage, stratifikasi adult/child/phone/studio/noise/tempo, kalibrasi confidence, false positive/false negative, latency, RAM, battery, thermal, crash, dan storage/download. Jangan memberi reward berdasarkan hasil model dengan confidence rendah atau di luar scope. SELF_CONFIRMED tetap dibedakan dari AI_VERIFIED.
 
@@ -1027,7 +1026,7 @@ Tidak ada aplikasi, migration, billing integration, model integration, atau devi
 
 ### 19.10 Koreksi terhadap versi 1.0
 
-- Product Vision v1.0 tetap menetapkan Tilawa v2 Lite sebagai kandidat PoC awal dan quran-asr-small sebagai comparator. Revalidasi v1.1 menambahkan Tilawa v3 Lite dan Golden Quran Tasmee Engine ke pool evaluasi; penggantian prioritas v2 memerlukan persetujuan Product Owner.
+- Product Vision v1.1 mencatat persetujuan Product Owner: Tilawa v3 Lite menjadi kandidat utama PoC; Golden Quran Tasmee Engine adalah comparator Android-native; Abdou quran-asr-small adalah ASR/transcription baseline saja. Tilawa v2 Lite dari Product Vision v1.0 adalah keputusan terdahulu yang telah digantikan dan tidak lagi menjadi instruksi PoC aktif.
 - Kepemilikan persistence diperjelas: Kotlin memiliki satu-satunya writer untuk native blocker/reward state dan reward outbox; Flutter reader store, bila ada, hanya menyimpan data reader non-wallet. Room 3.0 adalah kandidat, bukan keputusan library final.
 - SYSTEM_ALERT_WINDOW tidak disamakan dengan TYPE_ACCESSIBILITY_OVERLAY; gunakan mekanisme yang paling sempit dan uji di perangkat.
 - Pigeon/platform channels standar ditambahkan sebagai rekomendasi typed Flutter–Kotlin boundary.
@@ -1041,6 +1040,6 @@ Tidak ada aplikasi, migration, billing integration, model integration, atau devi
 
 **Versi 1.0 — 15 Desember 2026.** Baseline teknis awal repository.
 
-**Versi 1.1 — 15 Desember 2026.** Revalidasi sumber primer dan pembaruan arsitektur Flutter–Kotlin, blocker AccessibilityService, reward offline settlement, Supabase security, shortlist AI, child-safety/UGC, dan release gates. Product Vision v1.0 tidak diubah.
+**Versi 1.1 — 15 Desember 2026.** Revalidasi sumber primer dan pembaruan arsitektur Flutter–Kotlin, blocker AccessibilityService, reward offline settlement, Supabase security, shortlist AI, child-safety/UGC, dan release gates. Product Vision v1.1 menjadi acuan produk saat penerbitan revisi.
 
-**Pemutakhiran v1.1 — 15 Desember 2026 (konsistensi reviewer).** Pool evaluasi AI diselaraskan dengan Product Vision v1.0: Tilawa v2 Lite tetap baseline kandidat awal, sementara Tilawa v3 Lite dan Golden Quran ditambahkan sebagai alternatif/comparator; perubahan prioritas memerlukan persetujuan Product Owner. Kepemilikan database lokal dipisahkan per domain: Kotlin single-writer untuk native blocker/reward state; Flutter reader store terpisah hanya untuk data reader. Room 3.0 dan Drift/SQLite tetap kandidat teknis yang memerlukan compatibility spike, bukan keputusan dependency final.
+**Pemutakhiran v1.1 — 15 Desember 2026 (konsistensi reviewer).** Keputusan Product Owner pada Product Vision v1.1 menetapkan Tilawa v3 Lite sebagai kandidat utama PoC; Golden Quran menjadi comparator Android-native dan quran-asr-small menjadi ASR baseline. Kepemilikan database lokal dipisahkan per domain: Kotlin single-writer untuk native blocker/reward state; Flutter reader store terpisah hanya untuk data reader. Room 3.0 dan Drift/SQLite tetap kandidat teknis yang memerlukan compatibility spike, bukan keputusan dependency final.
