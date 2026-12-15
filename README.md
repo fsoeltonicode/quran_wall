@@ -15,7 +15,8 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 - [x] Product Vision v1.1 and Technical Feasibility v1.1 established as current baselines.
 - [x] Product Owner approved Tilawa v3 Lite as the primary AI PoC candidate.
 - [x] ADR-0001 through ADR-0006 and Consolidated Findings Register merged to main.
-- [x] Offline Reward security model (ADR-0007, threat model, lease/settlement contract and test plan) prepared and policy parameters approved by Product Owner on 15 December 2026; implementation/testing remains pending.\n- [ ] Privacy and child-safety package SEC-10–SEC-15 + ADR-0008 drafted on review branch. Task sharing is limited to BELUM SELESAI / SELESAI; implementation, guardian/age gates and legal assessment remain pending.
+- [x] Offline Reward security model (ADR-0007, threat model, lease/settlement contract and test plan) prepared and policy parameters approved by Product Owner on 15 December 2026; implementation/testing remains pending.
+- [ ] Privacy and child-safety package SEC-10–SEC-15 + ADR-0008 drafted on review branch. Task sharing is limited to BELUM SELESAI / SELESAI; implementation, guardian/age gates and legal assessment remain pending.
 - [x] Standalone Kotlin Gate 0 detection-only PoC added.
 - [x] GitHub Actions workflow added for PoC unit tests and debug APK build.
 - [x] PoC unit-test task and debug APK build completed in GitHub Actions.
@@ -57,6 +58,10 @@ The [Gate 0 GitHub Actions workflow](.github/workflows/android-blocker-poc.yml) 
 - **Safety:** fail-open and Emergency Access remain core principles. AccessibilityService is not considered production-approved until the relevant proof-of-concept and policy gates pass.
 
 The detailed requirements, exceptions, and release gates are defined in the two baseline documents; this summary does not override them. The proposed Gate 4 security model is indexed in [docs/security](docs/README.md#gate-4--quran-reward-offline-security-and-transactions). Policy parameters are approved, but the mobile wallet, Supabase schema/RPCs, and offline spending have not been implemented or approved for production.
+
+## Privacy and task-status sharing
+
+Task sharing is intentionally minimal: participants see only a fixed task label and **BELUM SELESAI / SELESAI**. No voice, audio, transcript, score, detailed reading history, chat, attachments, public feed or leaderboard is shared. Only the task participant, assigner and permitted guardian can view the status. The task record remains private personal data, so age/guardian requirements and server-side authorization still apply. See [SEC-15](docs/security/15-task-status-sharing-minimal-data-contract.md) and [ADR-0008](docs/decisions/ADR-0008-privacy-and-child-safety-architecture.md). This limited feature is not subject to a blanket under-18 shutdown by this product proposal; its exact legal profile remains to be validated.
 
 ## Collaboration model
 
