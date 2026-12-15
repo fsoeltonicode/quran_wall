@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Quran Wall — Gate 0 PoC</string>
+    <string name="accessibility_service_label">Gate 0 package observer (test only)</string>
+    <string name="accessibility_service_description">Gate 0 test only. Observes window-state-change events from the explicitly selected Chrome test package and reads only the package name. It does not retrieve screen text or window hierarchy, capture screenshots, read notifications or audio, click controls, show overlays, or block applications. Observations stay on this device.</string>
+</resources>
