@@ -89,7 +89,11 @@ The full blocker Gate 0 remains CONDITIONAL until the proposed intervention mech
 
 ## 8. Intervention remains a separate decision
 
-Do not add an overlay, modal surface, background-launched Activity, or target-app restriction based only on a successful event-detection test. A later proposal must document the exact UI type, user-dismissible controls, OS navigation behavior, Emergency Access, foreground/background launch constraints, policy declaration, and test matrix. If an acceptable and reliable intervention cannot be demonstrated, use the reminder/commitment fallback instead of trying to bypass Android controls.
+Do not add an overlay, modal surface, background-launched Activity, or target-app restriction based only on a successful event-detection test.
+
+The separate [intervention design options](04-intervention-design-options.md) document compares a service-owned `TYPE_ACCESSIBILITY_OVERLAY`, a notification/reminder fallback, and a background-launched Activity (rejected as the primary path). It specifies the candidate state machine, escape paths, policy/legal review, and Stage 2 acceptance criteria.
+
+**Current decision:** no intervention UI has been selected or implemented. Detection-only remains the only implemented PoC. If the policy path or physical-device behavior does not support an intervention, use the reminder/commitment fallback only after Product Owner approval; do not silently redefine it as blocking.
 
 ## 9. Official references
 
