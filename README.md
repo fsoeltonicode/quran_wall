@@ -32,9 +32,9 @@ The Markdown files in this repository are the canonical source for planning, pro
 | Document | Canonical baseline |
 |---|---|
 | 00 — Product Vision v1.0 | [Open](docs/baseline/00-product-vision-v1.0.md) |
-| 01 — Technical Feasibility v1.0 | [Open](docs/baseline/01-technical-feasibility-v1.0.md) |
+| 01 — Technical Feasibility v1.1 | [Open](docs/baseline/01-technical-feasibility-v1.1.md) |
 
-Start with [the documentation index](docs/README.md) and [the AI coding instructions](AGENTS.md).
+Start with [the documentation index](docs/README.md), [the independent research revalidation](docs/reviews/2026-12-15-independent-research-review.md), and [the AI coding instructions](AGENTS.md). The previous Technical Feasibility v1.0 file is retained as historical baseline.
 
 ## Product direction at a glance
 
@@ -43,6 +43,7 @@ Start with [the documentation index](docs/README.md) and [the AI coding instruct
 - **Business model:** 3-day eligible trial, then Premium; initial Indonesia reference prices are Rp59.000/month and Rp499.000/year.
 - **Family experience:** designed from age 3 with age-appropriate feature restrictions and guardian involvement; this is not approval to expose every feature to every age group.
 - **Quran Reward:** shared 120-minute balance, maximum 30-minute grant per activity, no expiry; offline grant/use is supported through a local pending ledger and server reconciliation, subject to the 24-hour entitlement lease and one active offline device per account in the MVP.
+- **AI:** on-device/offline candidates remain PoC-only; the current comparison is in Technical Feasibility v1.1 (Tilawa v3 Lite, Golden Quran Tasmee Engine, quran-asr-small).
 - **Safety:** fail-open and Emergency Access remain core principles. AccessibilityService is not considered production-approved until the relevant proof-of-concept and policy gates pass.
 
 The detailed requirements, exceptions, and release gates are defined in the two baseline documents; this summary does not override them.
@@ -74,3 +75,8 @@ The workflow is intentionally not installed yet because the Flutter project scaf
 - `PROJECT_STATUS.md` — current milestone and delivery status.
 
 All changes that affect approved product scope, monetization, age groups, reward rules, privacy, or launch strategy must be surfaced to the Product Owner and recorded in the appropriate document/ADR before implementation is treated as authoritative.
+
+
+## Research revalidation
+
+The technical baseline was revalidated on 15 December 2026 against current Android/Google Play, Flutter, Supabase, Indonesian child-protection regulations, and Quran AI model/license sources. See [Technical Feasibility v1.1](docs/baseline/01-technical-feasibility-v1.1.md) and the [full review report](docs/reviews/2026-12-15-independent-research-review.md). This update does not change the Product Vision v1.0 product scope or approved reward limits.
