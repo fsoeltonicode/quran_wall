@@ -40,34 +40,18 @@
 | PRIV-19 | Review data-subject request deadline tracker | Receipt, statutory trigger, responsible owner, deadline and outcome are evidenced |
 | PRIV-20 | Simulate breach involving child data | Containment, child-safety escalation, legal notification decision and 3 x 24 hour obligation clock are exercised |
 
-## 3. Child protection and authorization tests
+## 3. Child task-status and authorization tests
 
 | ID | Scenario | Expected result / acceptance evidence |
 |---|---|---|
-| CHILD-01 | Under-3 profile attempt | No child-targeted profile/access; clear explanation and guardian path |
-| CHILD-02 | 3–5 account with no guardian verification | Deny child account; no bypass via adult UI |
-| CHILD-03 | Under-13 service not determined specially designed and low-risk | Child account is denied for that feature |
-| CHILD-04 | 13–15 feature/service lacks low-risk determination | Child account is denied for that feature |
-| CHILD-05 | 16–17 with missing guardian consent/oversight | Child account or gated feature is denied |
-| CHILD-06 | Unknown, failed, expired or disputed age assurance | Restrictive child-safe state; never treat as adult |
-| CHILD-07 | Client changes age band/is_child/guardian_id via API | Backend rejects spoof; uses verified server state |
-| CHILD-08 | Unrelated account guesses a child profile UUID | No read/write through REST, RPC, view, export or realtime |
-| CHILD-09 | Guardian tries to access an unlinked child | Server denies; event audited |
-| CHILD-10 | Guardian consent exists for Reader but not AI | Reader allowed as determined; mic/AI denied |
-| CHILD-11 | Guardian withdraws consent | Related data processing stops and feature is disabled; deletion workflow starts where required |
-| CHILD-12 | Child changes privacy setting to public or enables social from client API | Server rejects prohibited state |
-| CHILD-13 | Under-16 child tries social account/interactions if classified as regulated social/networking | Disabled at server; guardian click cannot bypass statutory rule |
-| CHILD-14 | Any child account tries friend search, open invitation, chat, public UGC or public leaderboard under proposed MVP | Server denies; no data returned |
-| CHILD-15 | Child attempts checkout, gift purchase or subscription prompt | No child checkout/upsell; guardian-led purchase route only |
-| CHILD-16 | Age-band transition on birthday | Re-evaluates eligibility, provides notice and consent/oversight checks; no silent unlock |
-| CHILD-17 | Child profile deletion, guardian unlink or guardian account deletion | Sessions, local links, device leases and child feature authorizations are invalidated |
-| CHILD-18 | Risk determination changes after release | Affected child cohort notified in accessible language and feature access updated before further use |
-| CHILD-19 | Direct SQL/RPC, service view, background job and Edge Function child gate bypass attempt | All paths enforce same authorization invariant |
-| CHILD-20 | Moderation report from child/guardian | Accessible report accepted; reporter protected; status and escalation are traceable |
-| CHILD-21 | S0/S1 child-safety case | Correct immediate containment, designated escalation, evidence access audit and response owner |
-| CHILD-22 | Reported user attempts contact after block | No further invite/contact; no notification that could raise retaliation risk |
-| CHILD-23 | Moderator/support tries unrelated child export | Least privilege denies; sensitive action audit retained |
-| CHILD-24 | UX review for coercive streaks, ranking or Reward pressure | No shame, public ranking, purchase pressure or loss of basic Quran access |
+| CHILD-01 | Child task profile created without required guardian consent | Task feature denied; clear guardian path |
+| CHILD-02 | Age is unknown, disputed or fails verification | Do not treat as adult; apply the required restricted state |
+| CHILD-03 | Age/feature account conditions are not met | Server denies access to the child task feature |
+| CHILD-04 | Unrelated account guesses a child task/profile ID | No task status access through API, RPC, view, export or realtime |
+| CHILD-05 | Authorized task participant opens task | Only fixed task label and BELUM SELESAI / SELESAI are returned |
+| CHILD-06 | Task API, notification, log, analytics or export is inspected | No audio, transcript, voice, recitation score, verse detail, attachment or free text |
+| CHILD-07 | A user attempts public search, stranger invitation, chat, comment or leaderboard through task flow | Feature absent or server denies access |
+| CHILD-08 | Guardian link is revoked or child/task is deleted | Previous access is revoked and task status is no longer visible |
 
 ## 4. Security and Android tests
 
