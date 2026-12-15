@@ -1,6 +1,6 @@
 # Quran Reward — Offline Lease, Ledger and Settlement Contract
 
-**Status:** Complete architecture proposal for Product Owner approval; not an implementation or production authorization  
+**Status:** Product Owner-approved security/transaction policy baseline; not an implementation or production authorization  
 **Date:** 15 December 2026  
 **Normative:** Product Vision v1.1, ADR-0003, ADR-0006 and ADR-0007
 
