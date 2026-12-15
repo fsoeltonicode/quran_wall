@@ -3,6 +3,12 @@
 **Date:** 15 December 2026  
 **Status:** Proposed release gate; not a final legal classification
 
+## 15 December 2026 legal clarification
+
+This ADR remains a proposed release gate, not a final legal classification. The current instrument set is PP No. 17 Tahun 2025, Permenkomdigi No. 9 Tahun 2026, Kepmen No. 142 Tahun 2026 as amended by Kepmen No. 219 Tahun 2026, and UU No. 27 Tahun 2022. The age-account rules are not a single universal “under 16” rule: under 13 requires a service/feature specifically designed for children and a low-risk profile plus guardian consent; ages 13–15 require a low-risk profile plus guardian consent; ages 16–17 require guardian consent and effective oversight. A service that meets the regulatory definition of a networking/social-media service is high risk by default unless determined otherwise, and its child accounts under 16 must be disabled. The exact classification of Quran Wall's social/task flows must be decided with Indonesian counsel and the applicable self-assessment/reporting/verification process.
+
+For product risk management, SEC-12 proposes a stricter interim configuration: keep all social surfaces off for child profiles under 18 until classification, official profile determination and staffed moderation readiness are evidenced. This is a product release restriction pending Product Owner approval, not a claim that the law universally bans every social feature for everyone under 18. Guardian consent alone does not override a high-risk social classification or other legal/platform rule.
+
 ## Context
 
 Quran Wall is designed for adults and has a restricted Family Mode beginning at age 3. Product Vision includes user connections and Quran tasks. Permenkomdigi No. 9 Tahun 2026 and Kepmen Komdigi No. 140 Tahun 2026 introduce child age assurance, account limits, risk self-assessment, and high-risk social-network provisions. Google Play also imposes UGC moderation rules.
