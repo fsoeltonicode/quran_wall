@@ -1,7 +1,7 @@
 # Quran Wall — Security, Privacy and Child-Safety Test Plan
 
 **Document ID:** SEC-13  
-**Status:** Test specification; not executed  
+**Status:** Test specification; 45 scenarios; not executed  
 **Date:** 15 December 2026  
 **Rule:** A scenario is not PASS until executed on the integrated app/backend and evidence is recorded. Repository documentation and the standalone Gate 0 PoC do not count as production implementation.
 
@@ -24,7 +24,7 @@
 | PRIV-03 | Deny optional audio/AI consent | Reader remains available where lawful; mic/AI stays disabled; no repeated coercive prompt |
 | PRIV-04 | Start and stop audio task | Mic only after explicit action; visible state; stops on cancel/completion/background/timeout |
 | PRIV-05 | Inspect filesystem, logs, crash artifacts and Android backup after audio | No audio, full transcript, waveform or child voice sample persisted |
-| PRIV-06 | Capture network traffic during audio and AI processing | No raw audio, transcript or voice sample leaves device |
+| PRIV-06 | Inspect network traffic for task status sync | Only task ID, fixed task code and binary status are sent; no audio, transcript, voice or score |
 | PRIV-07 | Trigger crash during capture | Buffers are discarded; diagnostics contain no audio/transcript |
 | PRIV-08 | Disable/revoke microphone permission mid-task | Capture stops immediately; no silent retry |
 | PRIV-09 | Add a proposed analytics/crash SDK in a test branch | Network/manifest/SBOM review identifies all fields and endpoints; pre-consent child telemetry is blocked |
