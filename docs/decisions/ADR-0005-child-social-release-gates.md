@@ -1,57 +1,48 @@
-# ADR-0005: Child and social features remain behind Indonesia compliance gates
+# ADR-0005: Child Access, Task Status and Social Feature Gates
 
 **Date:** 15 December 2026  
 **Status:** Proposed release gate; not a final legal classification
 
-## 15 December 2026 legal clarification
-
-This ADR remains a proposed release gate, not a final legal classification. The current instrument set is PP No. 17 Tahun 2025, Permenkomdigi No. 9 Tahun 2026, Kepmen No. 142 Tahun 2026 as amended by Kepmen No. 219 Tahun 2026, and UU No. 27 Tahun 2022. The age-account rules are not a single universal “under 16” rule: under 13 requires a service/feature specifically designed for children and a low-risk profile plus guardian consent; ages 13–15 require a low-risk profile plus guardian consent; ages 16–17 require guardian consent and effective oversight. A service that meets the regulatory definition of a networking/social-media service is high risk by default unless determined otherwise, and its child accounts under 16 must be disabled. The exact classification of Quran Wall's social/task flows must be decided with Indonesian counsel and the applicable self-assessment/reporting/verification process.
-
-For product risk management, SEC-12 proposes a stricter interim configuration: keep all social surfaces off for child profiles under 18 until classification, official profile determination and staffed moderation readiness are evidenced. This is a product release restriction pending Product Owner approval, not a claim that the law universally bans every social feature for everyone under 18. Guardian consent alone does not override a high-risk social classification or other legal/platform rule.
-
 ## Context
 
-Quran Wall is designed for adults and has a restricted Family Mode beginning at age 3. Product Vision includes user connections and Quran tasks. Permenkomdigi No. 9 Tahun 2026 and Kepmen Komdigi No. 140 Tahun 2026 introduce child age assurance, account limits, risk self-assessment, and high-risk social-network provisions. Google Play also imposes UGC moderation rules.
+Quran Wall includes Family Mode and Quran tasks. The Product Owner has clarified that the minimal task feature shares only a binary completion status: **BELUM SELESAI** / **SELESAI**. It does not share audio, voice, transcript, score, detailed recitation history, attachments or free-form comments.
 
 ## Decision
 
-- Keep Product Vision social feature scope unchanged, but do not release social interactions by default.
-- Put social graph, friend search, invite/connection, cross-account tasks, and user-generated material behind feature flags.
-- Do not expose those functions to accounts under 16 in the initial implementation.
-- Do not infer that Quran Wall is either automatically a social-network service or automatically exempt. Legal review must classify actual user flows and deployment.
-- Complete a documented self-assessment per child-accessible product/feature, including contact with strangers, harmful content, child data, commercial targeting/payment, addiction, and psychological/physiological risks.
-- Implement age assurance, age-band feature gate, guardian consent/supervision, child-safe defaults, account correction/dispute, and data minimization.
-- For any UGC feature, require Terms acceptance before contribution, continuing moderation, report-content/user, blocking where interaction requires it, abuse escalation, and safeguards against monetization incentives.
-- Purchases and subscriptions relating to child accounts are guardian-led; do not prompt children to buy or target them commercially.
-- If legal/platform gates are not complete, ship reader-first child experience and keep social features disabled for that region/age cohort.
+- Keep the minimal task flow constrained to a fixed in-app task catalogue and known/selected account.
+- Show task status only to the task participant, the task assigner and a verified guardian where Family Mode permits.
+- Do not add chat, comments, open friend search, stranger discovery, public feed/profile/leaderboard, group broadcast, uploads or attachments to this flow.
+- Do not impose a blanket under-18 social shutdown for the minimal task-status feature solely because task status is shared.
+- Apply the age, account and guardian-consent requirements to the actual service/feature profile under PP 17/2025, Permenkomdigi 9/2026 and UU PDP.
+- Do not conclude Quran Wall is legally a high-risk social-networking service or exempt without considering the actual flows and official instruments. Keputusan Menteri 140/2026 currently names Instagram, Facebook, Threads, TikTok, YouTube, Bigo Live, Roblox and X; Quran Wall is not on that list as of this ADR date. This is not a formal exemption.
+- Keep task status private and enforce participant/guardian scope on the server.
+- Purchases related to child profiles remain guardian-led. No child-targeted upsell or ads.
+- If chat, public search, UGC/media upload, group sharing, public profile or leaderboard is later proposed, treat it as a new feature requiring a fresh risk assessment, controls and release approval.
 
-## Age bands captured for design
+## Age/account conditions to validate
 
-- 3–5
-- 6–9
-- 10–12
-- 13–15
-- 16–17
+| Age | Baseline condition |
+|---|---|
+| Under 3 | Not targeted by this product |
+| Under 13 | Child-designed feature with low-risk profile and guardian consent |
+| 13–15 | Low-risk feature and guardian consent |
+| 16–17 | Guardian consent and effective oversight |
+| 18+ | Adult rules |
 
-The exact permission/account rules must be applied from the official regulation and counsel review. The bands are not by themselves proof that every feature is permitted for each cohort.
+The competent authority determines the applicable risk profile; an internal app flag or this ADR is not an official determination.
 
-## Consequences
+## Minimum validation
 
-- Social remains in product vision but may be deferred from initial release.
-- Moderation requires an operational owner and escalation procedure, not only a database table.
-- User-generated task content must be assessed under both Indonesian and Google Play rules.
-- Child data retention, audio privacy, consent records, and deletion requests need separate requirements.
-
-## Validation / acceptance criteria
-
-- Counsel-reviewed feature-by-feature self-assessment.
-- Documented age assurance and guardian-consent evidence flow.
-- Backend authorization and RLS tests for all child feature gates.
-- Terms, in-app report/block, moderation workflow, escalation/on-call, abuse logging, and retention implemented and tested.
-- Store listing, Families/target audience, Data Safety and relevant declarations reviewed.
+- Record the actual task flow in the child-risk self-assessment.
+- Validate age/guardian state and consent scope at server/API/database level.
+- Verify no task media, audio, transcript, score or detailed Quran progress is sent or exposed.
+- Verify only authorized parties can see the binary status.
+- Provide report/block and task unlink/deletion behavior.
+- Reassess if the feature expands.
 
 ## References
 
-- [Permenkomdigi No. 9 Tahun 2026](https://jdih.komdigi.go.id/produk_hukum/view/id/1007/t/peraturan-menteri-komunikasi-dan-digital-nomor-9-tahun-2026)
-- [Kepmen Komdigi No. 140 Tahun 2026](https://jdih.komdigi.go.id/produk_hukum/view/id/1008/t/keputusan-menteri-komunikasi-dan-digital-nomor-140-tahun-2026)
-- [Google Play UGC policy](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en)
+- PP No. 17 Tahun 2025: https://jdih.komdigi.go.id/produk_hukum/view/id/965/t/peraturan%2Bpemerintah%2Bnomor%2B17%2Btahun%2B2025
+- Permenkomdigi No. 9 Tahun 2026: https://jdih.komdigi.go.id/produk_hukum/view/id/1007/t/peraturan-menteri-komunikasi-dan-digital-nomor-9-tahun-2026
+- Kepmen 140 Tahun 2026: https://jdih.komdigi.go.id/produk_hukum/view/id/1008/t/keputusan-menteri-komunikasi-dan-digital-nomor-140-tahun-2026
+- UU No. 27 Tahun 2022: https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf
