@@ -2,7 +2,7 @@
 
 **Official repository:** https://github.com/fsoeltonicode/quran_wall  
 **Product baseline:** Product Vision v1.0  
-**Technical baseline:** Technical Feasibility v1.0  
+**Technical baseline:** Technical Feasibility v1.1  
 **Initial repository baseline:** 15 December 2026
 
 Quran App Blocker is an Android-first product intended to help users build a more consistent relationship with the Qur'an by turning selected digital distractions into access earned through Qur'an activities.
@@ -13,7 +13,7 @@ Quran App Blocker is an Android-first product intended to help users build a mor
 <summary>Current milestone: M0 — Baseline and working agreement</summary>
 
 - [x] Product Vision v1.0 documented.
-- [x] Technical Feasibility v1.0 documented.
+- [x] Technical Feasibility v1.0 retained as historical baseline; v1.1 research revalidation documented.
 - [x] Product/technical baseline aligned and version labels reset for this repository.
 - [x] AI coding-agent instructions and collaboration workflow documented.
 - [ ] Flutter application scaffold created.
