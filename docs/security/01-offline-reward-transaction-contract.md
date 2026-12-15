@@ -1,6 +1,6 @@
 # Quran Reward — Offline Lease, Ledger and Settlement Contract
 
-**Status:** Accepted architecture contract; not an implementation or production authorization  
+**Status:** Complete architecture proposal for Product Owner approval; not an implementation or production authorization  
 **Date:** 15 December 2026  
 **Normative:** Product Vision v1.1, ADR-0003, ADR-0006 and ADR-0007
 
@@ -54,7 +54,7 @@ Each individual grant also satisfies `1 <= duration_seconds <= 1800`. These leas
 
 ## 3. Lease issuance contract
 
-The authenticated client requests a lease. The server must derive `account_id` from the verified Auth subject, never from a request-body field. The server performs one transaction:
+The authenticated client requests a lease. The lease reservation is an exclusive wallet-write/lease-authority lock, not an upfront deduction from the user's confirmed Reward balance. The server must derive `account_id` from the verified Auth subject, never from a request-body field. The server performs one transaction:
 
 1. Lock the account's wallet/lease-control row with `SELECT ... FOR UPDATE` or equivalent.
 2. Verify the account, current Premium status and offline entitlement window.
@@ -213,7 +213,7 @@ Stable reason codes include:
 
 ## 10. Lost device, revocation and orphan policy
 
-1. User reports device lost or account compromise; server revokes account sessions and marks the lease `REVOKED_PENDING`.
+1. User reports device lost or account compromise; server revokes account sessions and marks the lease `REVOKED_PENDING`. All not-yet-settled events from that lease are held for review rather than automatically accepted, because the server cannot independently prove whether they were created before or after the loss/compromise report.
 2. Because the lost device may remain offline, revocation is not represented as an immediate remote kill switch. Keep its maximum 7,200-second grant and 7,200-second spend reservations until the original lease expiry plus 72 hours.
 3. No replacement offline lease and no other device wallet writes are allowed while the old lease is unresolved. Read-only status can still show the last confirmed balance.
 4. If the original device returns within the settlement grace, it may upload the original lease journal for validation; events cannot extend lease authority.
@@ -221,7 +221,7 @@ Stable reason codes include:
 6. A reinstall/new device uses a new installation ID and key. It never inherits the old lease or pending local journal.
 7. Inform users before device transfer/uninstall that pending local transactions are not server-confirmed and may be unrecoverable if the device/key is lost.
 
-The 72-hour grace is an operational settlement window, not a reward expiry and not an extension of offline spending authority.
+The 72-hour grace is a proposed operational settlement window requiring Product Owner approval; it is not a reward expiry and not an extension of offline spending authority.
 
 ## 11. Reboot and time rules
 
