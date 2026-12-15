@@ -2,8 +2,9 @@
 
 ## Approved baselines
 
-- [00 — Product Vision v1.0](baseline/00-product-vision-v1.0.md) — canonical product goals, scope, pricing, audience, reward policy, safety principles, launch strategy, and release gates.
-- [01 — Technical Feasibility v1.1](baseline/01-technical-feasibility-v1.1.md) — current technical baseline after independent research revalidation. The [v1.0 document](baseline/01-technical-feasibility-v1.0.md) is retained as historical baseline.
+- [00 — Product Vision v1.1](baseline/00-product-vision-v1.1.md) — current canonical product baseline, including the Product Owner-approved Tilawa v3 Lite PoC priority.
+- [00 — Product Vision v1.0](baseline/00-product-vision-v1.0.md) — historical product baseline, retained for decision history.
+- [01 — Technical Feasibility v1.1](baseline/01-technical-feasibility-v1.1.md) — current technical baseline aligned to Product Vision v1.1. The [Technical Feasibility v1.0 document](baseline/01-technical-feasibility-v1.0.md) is retained as historical baseline.
 
 **Source-of-truth rule:** the Markdown baseline files are authoritative. Update them first whenever the Product Owner approves a change. Keep any external reading/print copy synchronized, but do not maintain a conflicting copy in this repository.
 
@@ -15,7 +16,7 @@
 
 - [Independent research revalidation — 15 December 2026](reviews/2026-12-15-independent-research-review.md) — source-based review across Android, Google Play, Flutter/Kotlin, Supabase/PostgreSQL, Quran AI, and Indonesian child-safety requirements.
 
-## Proposed Architecture Decision Records
+## Architecture Decision Records
 
 - [ADR-0001 — Flutter–Kotlin boundary](decisions/ADR-0001-flutter-kotlin-boundary.md)
 - [ADR-0002 — AccessibilityService PoC gate](decisions/ADR-0002-accessibilityservice-poc-gate.md)
