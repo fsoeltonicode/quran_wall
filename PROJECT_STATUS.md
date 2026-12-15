@@ -31,6 +31,15 @@
 - Google Play Billing integration.
 - Child age assurance / guardian workflow and operational Social moderation.
 
+## Privacy, threat model and child safety — review branch
+
+- SEC-10 system threat model, SEC-11 privacy/data inventory, SEC-12 simplified child safety/task status rules, SEC-13 45-scenario test plan, SEC-14 lean feature assessment, SEC-15 minimal task data contract, and ADR-0008 have been drafted on `codex/privacy-child-safety`.
+- The package is a source-based engineering design review. It is not an external security audit, legal opinion, DPIA sign-off, or evidence of regulator risk-profile determination.
+- Product Owner direction recorded: task sharing exposes only fixed task label plus BELUM SELESAI/SELESAI to authorized participants; audio, transcript, score, detailed reading history, chat and public activity are excluded. No blanket under-18 ban is proposed for this limited feature.
+- Indonesian counsel must validate the limited task flow, age/guardian conditions and the applicable child-risk self-assessment/reporting process before child access.
+- No production age assurance, guardian workflow, consent record, privacy center, deletion process or task report/block implementation exists yet. The limited task feature does not require a chat/content-moderation stack unless its scope expands.
+- The 45 SEC-13 scenarios have not been executed: the integrated app/backend and production schemas do not exist. Existing Gate 0 device tests remain pending separately.
+
 ## Gate 0 — next actions
 
 1. Download the debug APK artifact from [GitHub Actions run 49533185372](https://github.com/fsoeltonicode/quran_wall/actions/runs/49533185372).

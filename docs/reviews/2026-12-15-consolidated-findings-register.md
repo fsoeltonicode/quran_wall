@@ -102,23 +102,17 @@ The principal weaknesses remain unresolved feasibility and policy gates and the 
 
 **Closure criteria:** PO-approved policy; implementation tests for all activity states and duplicate/replay handling; independent model benchmark and production version allowlist; support/appeal process. Design is specified, but runtime behavior is not yet verified.
 
-### F-06 — Child/social classification and age rules need a feature-by-feature legal decision
+### F-06 — Child access and minimal task-status sharing need a proportionate feature assessment
 
 **Priority:** P1  
-**Area:** Indonesian child protection, privacy, social features  
-**Evidence/location:** Technical Feasibility §9, §10.6, §19.7; ADR-0005; Product Vision §10 and §14.
+**Area:** Indonesian child protection, privacy and task sharing  
+**Evidence/location:** Technical Feasibility §9, §10.6, §19.7; ADR-0005/0008; SEC-12/14/15.
 
-**Finding:** The report appropriately avoids declaring Quran Wall automatically in or out of the social-network category. ADR-0005 proposes disabling social functions for users under 16 as an interim conservative control. That must not be mistaken for a final statement of law for every feature or age band. The regulations described in the research apply age and consent requirements according to the actual service risk/classification; the treatment of 16–17 and the risk status of the actual Quran Wall interactions also require formal interpretation.
+**Finding:** The Product Owner clarified that the task feature exposes only a fixed task label and BELUM SELESAI/SELESAI to the assigned parties. It does not expose audio, transcript, score, detailed Quran progress, chat, attachments or public activity. This materially reduces the contact, UGC and privacy surface compared with a general social feature. The task status is still child personal data when linked to a child account.
 
-**Impact:** The project could either expose children to prohibited/high-risk interactions or unnecessarily conflict with the approved family product scope.
+**Required action:** apply proportionate age/guardian conditions; record the actual bounded task flow in the child-risk assessment; keep the status private to authorized participants and guardian scope; validate the applicable risk profile and account requirements with current Indonesian rules. Do not impose a blanket under-18 shutdown solely for the status-only flow. Any expansion into chat, public discovery, free-text UGC, uploads or public progress requires reassessment.
 
-**Required action:**
-1. Create a feature-by-age-by-region matrix for friend search, invitations, connections, shared tasks, user uploads, messaging (if any), leaderboards, public profiles, and purchases.
-2. Obtain Indonesian counsel's written classification against the actual interaction flows and current implementing rules.
-3. Treat the under-16 social shutdown as an interim release restriction until counsel signs off, not as a universal legal conclusion.
-4. Define age assurance, guardian consent, account correction/dispute, deletion, and audit evidence.
-
-**Closure criteria:** counsel-reviewed feature matrix and Product Owner-approved release configuration per age cohort and region.
+**Closure criteria:** PO-approved SEC-15 contract, counsel-validated account/feature conditions, required self-assessment/reporting evidence, server authorization tests and privacy leak tests.
 
 ### F-07 — No consolidated privacy architecture and threat model is present
 
@@ -260,19 +254,17 @@ The principal weaknesses remain unresolved feasibility and policy gates and the 
 
 **Closure criteria:** report metadata, README and PR wording accurately describe the review type and remaining external sign-offs.
 
-### F-17 — Social moderation needs an operating model, not only technical controls
+### F-17 — Task reporting and escalation must match the actual interaction surface
 
-**Priority:** P1  
-**Area:** UGC safety, child safety, operations  
-**Evidence/location:** Technical Feasibility §9, §13 Gate 5–6; ADR-0005; Product Vision §10.
+**Priority:** P2 for the minimal task flow; P1 if chat/UGC is later introduced  
+**Area:** Child safety, task abuse handling and operations  
+**Evidence/location:** ADR-0005/0008; SEC-12 and SEC-15; Product Vision §10.
 
-**Finding:** Terms, report/block, moderation queue, and feature flags are identified, but there is no defined operating owner, moderation hours, severity taxonomy, escalation path, response target, appeal process, evidence retention, or emergency handling.
+**Finding:** Earlier planning assumed broader social/UGC workflows and a full moderation operation. The initial task-status feature is narrower: fixed task catalogue, known/selected account, binary completion state, no chat, comments, uploads or public feed. A full UGC moderation queue is not required for this bounded flow, but users still need a straightforward report/block path for unwanted tasks or contact.
 
-**Impact:** A report/block UI without a functioning moderation operation is insufficient for a live UGC/social feature, especially where children may be involved.
+**Required action:** implement report/block for task invitations, restrict task status to assigned parties and guardian scope, and define a simple support escalation owner. Do not build a chat/content moderation system unless broader UGC/social scope is approved. If the feature expands, establish severity handling, moderation coverage, appeals and evidence retention before release.
 
-**Required action:** Design moderation workflows, severity tiers, escalation/on-call ownership, abuse reporting and appeals, block semantics, repeat-offender actions, evidence handling, retention limits, and child-safety escalation. Start with the smallest interaction surface possible.
-
-**Closure criteria:** approved moderation SOP, named accountable owner, operational test, and feature-specific UGC policy review.
+**Closure criteria:** report/block works, access is private, support owner is identified, and negative tests confirm no unauthorized contact or data exposure. Expanded UGC/social requires its own operating SOP.
 
 ### F-18 — M1 and release engineering have no implementation evidence yet
 
@@ -358,6 +350,16 @@ The principal weaknesses remain unresolved feasibility and policy gates and the 
 | Production release | NO-GO |
 
 **Overall assessment:** Quran Wall is technically plausible as a staged product, but its core blocker promise remains a major feasibility risk. The Reward offline security and settlement model is now documented as a proposal, not implemented or PO-approved. The next steps are to review that proposal, prove the blocker, implement/test the server-authoritative ledger and bounded lease, and establish privacy/child-safety controls before production commitments.
+
+## 5A. Privacy and child-safety documentation update — 15 December 2026
+
+A proposed remediation package has now been prepared on branch `codex/privacy-child-safety`:
+
+- **F-06:** SEC-12 and the ADR-0005 clarification distinguish the exact account-age rules from the separate high-risk social-networking rule. Product Owner and Indonesian counsel must approve the actual service/feature classification and proposed interim child social restrictions.
+- **F-07:** SEC-10 and SEC-11 provide the end-to-end threat model, field inventory, data flows, access matrix, processor register, proposed retention/deletion controls, rights-request process and incident response design. These are not an implemented DPIA, deployed control set or approved statutory retention schedule.
+- **F-17:** SEC-12 and SEC-13 define a proposed severity taxonomy, minimum report/block expectations, escalation and evidence handling, plus tests. No staffed moderation owner, coverage schedule, operational SOP or live report service has been established; child UGC/social remains disabled.
+
+**Disposition:** the task-sharing scope has been simplified to fixed task labels and binary status. F-06, F-07 and F-17 remain OPEN for proportionate legal validation, data controls, server implementation and tests; a full social moderation operation is required only if chat/UGC/public interaction is added.
 
 ## 6. Review limitations
 
