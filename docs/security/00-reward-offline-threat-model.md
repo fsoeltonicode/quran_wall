@@ -1,6 +1,6 @@
 # Quran Reward — Offline Security Threat Model
 
-**Status:** Accepted design baseline for Gate 4 implementation planning  
+**Status:** Completed threat-model proposal for Product Owner review; implementation remains gated  
 **Date:** 15 December 2026  
 **Scope:** Quran Reward grant, spend, offline lease, local journal/outbox, server settlement and wallet authorization  
 **Normative decisions:** ADR-0003 and ADR-0007; Product Vision v1.1 remains the product authority
